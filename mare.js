@@ -62,8 +62,12 @@ function eau(){const g=new T.PlaneGeometry(80,70,200,170);g.rotateX(-PI/2);
 
 /* equipage() rend la liste des bateaux à montrer : [{id, c (couleur), x, y (joystick)}] */
 window.demarre=function(cv,equipage){
-  const R=new T.WebGLRenderer({canvas:cv,antialias:true}),sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.5,120);sc.background=new T.Color('#2bb0c4');
-  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  let R=null,x2=null,panne='',W=0,H=0;const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.5,120);sc.background=new T.Color('#2bb0c4');
+  /* si la 3D ne démarre pas ou tombe en panne sur cet ordinateur, on dessine le même jeu en 2D (dessin2d.js) */
+  const secours=quoi=>{if(x2)return;R=null;const n=cv.cloneNode();cv.replaceWith(n);cv=n;W=H=0;x2=cv.getContext('2d');signale('Affichage simplifié : '+quoi)};
+  try{if(/[?&]2d/.test(location.search))throw Error('demandé');R=new T.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+    R.debug.onShaderError=(gl,p,v,f)=>{const e=(gl.getShaderInfoLog(f)||gl.getShaderInfoLog(v)||gl.getProgramInfoLog(p)||'inconnu').slice(0,90);setTimeout(()=>secours('effet refusé, '+e))};
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();secours('carte graphique arrêtée')})}catch(e){R=null;setTimeout(()=>0);x2=0;panne=String(e&&e.message||e).slice(0,90)}
   sc.add(new T.HemisphereLight('#f3fbff','#8cc9cf',1.8));const so=new T.DirectionalLight('#fff1cf',2.5);so.position.set(-9,17,7);so.castShadow=true;so.shadow.mapSize.set(2048,2048);Object.assign(so.shadow.camera,{left:-20,right:20,top:18,bottom:-18,near:1,far:50});so.shadow.bias=-.0006;so.shadow.normalBias=.03;sc.add(so);
   const E=eau();sc.add(E);
   const om=new T.Mesh(new T.PlaneGeometry(60,50).rotateX(-PI/2),new T.ShadowMaterial({color:'#063a56',opacity:.26}));om.position.y=.045;om.receiveShadow=true;sc.add(om);
@@ -76,7 +80,7 @@ window.demarre=function(cv,equipage){
   function arrive(e){let x=0,z=0;for(let i=0;i<30;i++){z=h(bords.h*.6,bords.b*.6);const l=abs(largeur(z))*.65;x=h(-l,l);if(![...flotte.values()].some(o=>hypot(o.x-x,o.z-z)<3))break}
     if(!flotte.size)x=z=0;
     const g=bateau(...COULEURS[e.c%COULEURS.length]);sc.add(g);for(let i=0;i<14;i++)mousse(x,z,sin(i*.45)*1.6,cos(i*.45)*1.6,h(.12,.22),.8);
-    return{g,x,z,a:h(.4,1.2),vx:0,vz:0,w:0,roul:0,tang:0,ax:0,az:0,avx:0,avz:0,reste:0,tf:0,taille:0}}
+    return{g,coul:COULEURS[e.c%COULEURS.length][0],x,z,a:h(.4,1.2),vx:0,vz:0,w:0,roul:0,tang:0,ax:0,az:0,avx:0,avz:0,reste:0,tf:0,taille:0}}
   function part(b){sc.remove(b.g);b.g.traverse(m=>{m.geometry?.dispose();if(m.material&&m.material!==TR)m.material.dispose()});for(let i=0;i<14;i++)mousse(b.x,b.z,sin(i*.45)*1.3,cos(i*.45)*1.3,h(.12,.22),.8)}
   function bouge(b,c,dt){const l=hypot(c.x,c.y),sx=sin(b.a),sz=cos(b.a);let gaz=0,tourne=0;
     if(l>.12){const e=atan2(sin(atan2(c.x,c.y)-b.a),cos(atan2(c.x,c.y)-b.a));tourne=borne(e*2.6,-2.7,2.7)*min(1,.35+l);gaz=l*max(.25,cos(e))}
@@ -104,11 +108,12 @@ window.demarre=function(cv,equipage){
     bul.forEach((p,i)=>{p.v-=dt;const k=max(0,p.v/p.d);p.x+=p.vx*dt;p.z+=p.vz*dt;O.position.set(p.x,vague(p.x,p.z,t)+.05,p.z);O.scale.setScalar(k>0?p.r*sin(PI*Math.pow(k,.65))*1.25+.0001:.0001);O.updateMatrix();ec.setMatrixAt(i,O.matrix)});ec.instanceMatrix.needsUpdate=true;
     for(const f of fum){f.v-=dt*.75;f.m.visible=f.v>0;if(f.v>0){f.m.position.y+=dt*.8;f.m.position.x+=dt*.25;f.m.scale.setScalar(.5+(1-f.v)*1.5);f.m.material.opacity=min(1,f.v*1.6)}}
     E.material.uniforms.t.value=t}
-  let W=0,H=0;const ray=new T.Raycaster(),sol=new T.Plane(new T.Vector3(0,1,0),0),coin=(x,y)=>{ray.setFromCamera(new T.Vector2(x,y),cam);return ray.ray.intersectPlane(sol,new T.Vector3())};
-  function vue(){const w=cv.clientWidth||innerWidth,g=cv.clientHeight||innerHeight;if(w!==W||g!==H){W=w;H=g;R.setPixelRatio(min(devicePixelRatio||1,2));R.setSize(w,g,false);cam.aspect=w/g;const d=16*max(1,1.2/cam.aspect);cam.position.set(0,d*.84,d*.76);cam.lookAt(0,0,-.2);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  if(panne)secours(panne);
+  const ray=new T.Raycaster(),sol=new T.Plane(new T.Vector3(0,1,0),0),coin=(x,y)=>{ray.setFromCamera(new T.Vector2(x,y),cam);return ray.ray.intersectPlane(sol,new T.Vector3())};
+  function vue(){const w=cv.clientWidth||innerWidth,g=cv.clientHeight||innerHeight;if(w!==W||g!==H){W=w;H=g;const pr=min(devicePixelRatio||1,2);if(R){R.setPixelRatio(pr);R.setSize(w,g,false)}else{cv.width=w*pr;cv.height=g*pr;x2.setTransform(pr,0,0,pr,0,0)}cam.aspect=w/g;const d=16*max(1,1.2/cam.aspect);cam.position.set(0,d*.84,d*.76);cam.lookAt(0,0,-.2);cam.updateProjectionMatrix();cam.updateMatrixWorld();
       const a=coin(-1,1),b=coin(-1,-1);bords.h=a.z+2.6;bords.b=b.z-1.5;const l=z=>a.x+(b.x-a.x)*(z-a.z)/(b.z-a.z);bords.gh=l(bords.h)+1.5;bords.gb=l(bords.b)+1.5}
-    R.render(sc,cam)}
+    if(R)R.render(sc,cam);else dessine2d(x2,W,H,t,cam,[...flotte.values()],bul,fum)}
   vue();
   if(window.ROBOT){window.essai={pas,vue,flotte,bords};return}
-  let av=0;R.setAnimationLoop(n=>{const dt=min(.05,(n-av)/1000||.016);av=n;pas(dt/2);pas(dt/2);vue()})};
+  let av=0;(function tourne(n){requestAnimationFrame(tourne);const dt=min(.05,max(0,(n-av)/1000)||.016);av=n;try{pas(dt/2);pas(dt/2);vue()}catch(e){signale('Erreur : '+e.message);if(R)secours(e.message)}})(performance.now())};
 window.COULEURS=COULEURS}
