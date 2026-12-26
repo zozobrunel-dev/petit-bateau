@@ -6,6 +6,7 @@ const PREFIXE='petit-bateau-zz-', garde=(k,f)=>{try{let v=sessionStorage.getItem
 const nouveauPeer=id=>{const o={debug:0,...window.PEER_OPTS};return id?new Peer(id,o):new Peer(o)}, sujet=(code,a)=>`${PREFIXE}${code}/${a}`;
 
 /* L'écran. pret(code) quand le QR code peut s'afficher.
+   Attention : la réponse contient déjà e (l'heure du message, pour mesurer le retard) ; jeu.etat ne doit pas utiliser ce nom.
    jeu.recoit(j,d) : un message d'un joueur ; jeu.etat(j) : ce qu'il faut lui montrer ; jeu.change() ; jeu.patience() : ms avant d'oublier un portable muet.
    Rend {joueurs, pousse()} : pousse() envoie l'état à tous sans attendre. */
 function ouvreEcran(pret,jeu){
@@ -16,7 +17,7 @@ function ouvreEcran(pret,jeu){
     if(!j){let c=0;while(joueurs.some(k=>k.c===c))c++;if(c>3){repond({plein:1});return}j={id,c,x:0,y:0,n:0,vu:t};joueurs.push(j);jeu.change()}
     j.vu=t;if(+d.n>=j.n||j.n-d.n>5000){const v=n=>limite(+n||0,-1,1);j.n=+d.n||0;j.x=v(d.x);j.y=v(d.y);jeu.recoit(j,d)}
     if(direct){j.direct=t;j.envoi=repond}else if(!(t-j.direct<2500))j.envoi=repond;
-    const cle=direct?'repD':'repR';if(t-(j[cle]||-9e9)>(direct?200:350)){j[cle]=t;repond({...jeu.etat(j),e:d.n})}}
+    const cle=direct?'repD':'repR';if(t-(j[cle]||-9e9)>(direct?90:350)){j[cle]=t;repond({...jeu.etat(j),e:d.n})}}
   function secours(){relais?.ferme();const k=code;relais=ouvreRelais(sujet(k,'ecran'),d=>recoit(d,o=>relais.envoie(sujet(k,propre(d.id)),o),false),()=>{if(k===code)pret(k)})}
   function branche(){const p=peer=nouveauPeer(PREFIXE+code);
     p.on('open',()=>{refus=0;pret(code)});

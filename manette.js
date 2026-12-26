@@ -13,7 +13,7 @@ function manette(code){
     $('etat').textContent={plein:'Il y a déjà 4 bateaux',cherche:'Je cherche le bateau',absent:'Rescanne le QR code',bloque:'Ce réseau bloque le jeu'}[e]||(ms!==null&&ms<3000?`${Math.max(1,Math.round(ms))} ms`:'Connecté');
     if(bon)recu(m);else if(ph==='balade'||!ph)action.hidden=true});
   const consigne=t=>$('consigne').textContent=t, bouton=(t,cl='')=>{action.hidden=!t;action.textContent=t;action.className=cl};
-  function recu(m){d=m;if(m.c===undefined)return;ECHELLE=m.e||1;if(m.k!==k)phase();if(m.lk!==cleLook(atelier.look))envoie();vie(m.v);
+  function recu(m){d=m;if(m.c===undefined)return;ECHELLE=limite(+m.ech||1,1,2.5);if(m.k!==k)phase();if(m.lk!==cleLook(atelier.look))envoie();vie(m.v);
     if(ph==='balade'){atelier.pris(m.pris||[]);if(m.conflit&&m.lk===cleLook(atelier.look)&&!atelier.ouvert&&decore){lache();atelier.ouvre()}const w=m.w;if(w)bouton(w>1?`On attend ${w} bateaux`:'On attend 1 bateau','doux');else bouton(m.n>1?`Lancer la partie à ${m.n}`:'Jouer contre l’ordi');action.disabled=!!w;
       if(m.m){const[x,z,a]=m.m;if(lui)Object.assign(lui,{tx:x,tz:z,ta:a});else{lui={...neuf(x,z,a),tx:x,tz:z,ta:a};moiB().pose(x,z,a).arrive()}}}
     if(ph==='tir'&&m.tresor)consigne('Trésor ! Un pouvoir au prochain tour');
@@ -58,7 +58,7 @@ function manette(code){
   function dessineMoi(b){const v=moiB();v.roul=b.roul;v.pose(b.x,b.z,b.a);rondMoi(b)}
   function rondMoi(b){if(!anneau)return;const[X,Y]=sc.px(b.x,b.z),r=(d.f&&ph==='place'?rayonBombe(d.p):1.05*ECHELLE)*sc.s;anneau.style.width=2*r+'px';anneau.style.height=2*r*PENTE+'px';anneau.style.transform=`translate(${X-r}px,${Y-r*PENTE}px)`}
   function image(){requestAnimationFrame(image);const n=T(),dt=Math.min(.1,(n-av)/1000);av=n;
-    if(ph==='balade'){const f=1-Math.exp(-9*dt),o=lui;if(o&&!atelier.ouvert){const x=o.x,z=o.z;o.x+=(o.tx-o.x)*f;o.z+=(o.tz-o.z)*f;o.a+=Math.atan2(Math.sin(o.ta-o.a),Math.cos(o.ta-o.a))*f;dessineMoi(o);o.q+=Math.hypot(o.x-x,o.z-z)*1.5;if(o.q>1){o.q=0;sc.sillage(o)}}}
+    if(ph==='balade'){/* mon bateau répond tout de suite au doigt, à chaque image ; il se recale doucement sur celui de l'ordinateur */const o=lui;if(o&&!atelier.ouvert){const x=o.x,z=o.z,m=Math.ceil(dt/.02);for(let i=0;i<m;i++)avance(o,joy,dt/m);const e=Math.hypot(o.tx-o.x,o.tz-o.z),f=1-Math.exp(-(e>2.5?8:joy.x||joy.y?1:4)*dt);o.x+=(o.tx-o.x)*f;o.z+=(o.tz-o.z)*f;o.a+=Math.atan2(Math.sin(o.ta-o.a),Math.cos(o.ta-o.a))*f;dessineMoi(o);o.q+=Math.hypot(o.x-x,o.z-z)*1.5;if(o.q>1){o.q=0;sc.sillage(o)}}}
     else if(ph==='place'&&moi){
       if(et===0){const m=Math.ceil(dt/.02);for(let i=0;i<m;i++)avance(moi,joy,dt/m,dansZone(d.cote));moi.q+=Math.hypot(moi.vx,moi.vz)*dt*1.5;if(moi.q>1){moi.q=0;sc.sillage(moi)}if(joy.x||joy.y)envoie()}
       else if(et===1&&mode){moi.roul=0;if(joy.x||joy.y){vise.x+=joy.x*8*dt;vise.z+=joy.y*8*dt;borne();envoie()}}

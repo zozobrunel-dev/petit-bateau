@@ -14,14 +14,16 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
   const anime=(e,k,o)=>{const a=e.animate(k,{fill:'both',...o});return a.finished.catch(()=>{})}, jetable=(cl,k,o)=>{const e=el(cl);e.style.zIndex=o.z||900;delete o.z;anime(e,k,o).then(()=>e.remove());return e};
   /* un bateau : une image parmi 64 angles */
   function bateau(c,look){let b=flotte.get(c);if(b){if(look)b.habille(look);return b}const e=el('bateau'),im=toile(CASE),g=im.getContext('2d');im.className='coque';e.append(im);let p=null,cl='';
-    b={e,c,habille(l){const k=cleLook(l);if(k===cl)return b;cl=k;e.classList.toggle('spectre',l.f===FANTOME);const q=p=peinture(l);b._i=-1;q.quand.then(()=>{if(q===p){b._i=-1;b.dessine()}});return b},x:0,z:0,a:0,roul:0,_i:-1,grand(v){b.g=v;b.taille();return b},taille(){const t=Math.round(3.8*s*TB*ECHELLE*(b.g||1));e.style.width=e.style.height=t+'px';b.t=t},
-      dessine(){const i=((Math.round(b.a/(2*Math.PI)*ANGLES)%ANGLES)+ANGLES)%ANGLES,[X,Y]=px(b.x,b.z,.6*TB*ECHELLE);if(i!==b._i&&p?.montre(g,i))b._i=i;
-        e.style.transform=`translate(${(X-b.t/2).toFixed(1)}px,${(Y-b.t/2).toFixed(1)}px) rotate(${(b.roul*30).toFixed(1)}deg)`;const zi=100+Math.round(b.z*10);if(zi!==b._z){b._z=zi;e.style.zIndex=zi}},
+    b={e,c,habille(l){const k=cleLook(l);if(k===cl)return b;cl=k;e.classList.toggle('spectre',l.f===FANTOME);const q=p=peinture(l);b._i=-1;q.quand.then(()=>{if(q===p){b._i=-1;b.dessine();setTimeout(()=>q===p&&q.chauffe(),700)}});return b},x:0,z:0,a:0,roul:0,_i:-1,grand(v){b.g=v;b.taille();return b},taille(){const t=Math.round(3.8*s*TB*ECHELLE*(b.g||1));e.style.width=e.style.height=t+'px';b.t=t},
+      dessine(){/* entre deux images, on tourne un peu la plus proche : le virage est lisse */const t0=b.a/(2*Math.PI)*ANGLES,r0=Math.round(t0),i=((r0%ANGLES)+ANGLES)%ANGLES,reste=-(t0-r0)*360/ANGLES*.85,[X,Y]=px(b.x,b.z,.6*TB*ECHELLE);if(i!==b._i&&p?.montre(g,i))b._i=i;
+        e.style.transform=`translate(${(X-b.t/2).toFixed(1)}px,${(Y-b.t/2).toFixed(1)}px) rotate(${(b.roul*30+reste).toFixed(1)}deg)`;const zi=100+Math.round(b.z*10);if(zi!==b._z){b._z=zi;e.style.zIndex=zi}},
       pose(x,z,a){b.x=x;b.z=z;b.a=a;b.dessine();return b},arrive(){anime(im,[{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});rond(b.x,b.z);return b},part(){e.remove();flotte.delete(c)}};
     flotte.set(c,b);b.taille();if(look)b.habille(look);return b}
   const place=(x,z,y=0)=>{const[X,Y]=px(x,z,y);return`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) `};
+  /* si l'ordinateur a du mal à suivre, on enlève des petits détails pour garder un jeu fluide */
+  let leger=false,lent=0;const cadence=dt=>{lent=lent*.97+Math.min(dt,.1)*.03;if(!leger&&lent>.0245){leger=true;boite.classList.add('leger')}};
   /* l'écume : des ronds blancs qui grandissent puis fondent */
-  function mousse(x,z,vx=0,vz=0,r=.17,d=900){const F=TB*Math.min(1.7,ECHELLE);r*=F;vx*=F;vz*=F;const t=2*r*s/20,p=place(x,z),q=place(x+vx,z+vz);jetable('mousse',[{transform:p+'scale(0)'},{transform:place(x+vx*.4,z+vz*.4)+`scale(${t})`,offset:.35},{transform:q+'scale(0)'}],{duration:d,z:90})}
+  function mousse(x,z,vx=0,vz=0,r=.17,d=900){if(leger&&Math.random()<.5)return;const F=TB*Math.min(1.7,ECHELLE);r*=F;vx*=F;vz*=F;const t=2*r*s/20,p=place(x,z),q=place(x+vx,z+vz);jetable('mousse',[{transform:p+'scale(0)'},{transform:place(x+vx*.4,z+vz*.4)+`scale(${t})`,offset:.35},{transform:q+'scale(0)'}],{duration:d,z:90})}
   const rond=(x,z,n=10,f=1.7)=>{for(let i=0;i<n;i++){const a=i/n*6.283;mousse(x+Math.sin(a)*.8*TB*ECHELLE,z+Math.cos(a)*.8*TB*ECHELLE,Math.sin(a)*f*.6,Math.cos(a)*f*.6,.2,700)}};
   const sillage=b=>{const sx=Math.sin(b.a),sz=Math.cos(b.a);for(const q of[-1,1])mousse(b.x-sx*.75*ECHELLE+sz*q*.2,b.z-sz*.75*ECHELLE-sx*q*.2,sz*q*.5,-sx*q*.5,.19,900)};
   /* LES TIRS, à la couleur du bateau (k) et à la grosseur du boulet (G, en cases) */
@@ -52,7 +54,7 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
     peins(jetable('ombre',[{transform:place(t.x,t.z)+'scale(.1)',opacity:0},{transform:place(t.x,t.z)+`scale(${t.R*s/22})`,opacity:.6}],{duration:D*.4,delay:D*.6,z:92}),k);
     setTimeout(()=>{if(g!==jeton)return;Son.geyser();const G=place(t.x,t.z);peins(jetable('geyser',[{transform:G+'scale(.3,0)',opacity:1},{transform:G+`scale(${t.R*s/34},${s/34*1.25})`,opacity:1,offset:.3,easing:'ease-in'},{transform:G+`scale(${t.R*s/26},${s/34*.1})`,opacity:.3}],{duration:850,z:947}),k);boum(t.x,t.z,k,t.R*.55);onde(t.x,t.z,'#fff',t.R*1.7,800);onde(t.x,t.z,k,t.R*1.2,600);gerbe(t.x,t.z,k,.55)},D);return D}
   /* ce qui flotte : la caisse au trésor et le tonneau. l = [[type, x, z]] avec type 0 = caisse, 1 = tonneau */
-  let choses=[];function objets(l){const k=JSON.stringify(l);if(k===objets.k&&choses.length===l.length)return;objets.k=k;for(const e of choses)e.remove();choses=l.map(([t,x,z])=>{const e=el('objet'),i=el('image',e);i.style.backgroundPositionX=t?'100%':'0';e.pose=()=>{const n=2.1*s*(t?ECHELLE:1),[X,Y]=px(x,z,.25);e.style.width=e.style.height=n+'px';e.style.transform=`translate(${X-n/2}px,${Y-n/2}px)`;e.style.zIndex=100+Math.round(z*10)};e.pose();e.x=x;e.z=z;e.t=t;return e})}
+  let choses=[];function objets(l){const k=JSON.stringify(l);if(k===objets.k&&choses.length===l.length)return;objets.k=k;for(const e of choses)e.remove();choses=l.map(([t,x,z])=>{const e=el('objet'),i=el('image',e);i.style.backgroundPositionX=t?'100%':'0';e.pose=()=>{const n=s*(t?2.1*ECHELLE:1.55),[X,Y]=px(x,z,.25);e.style.width=e.style.height=n+'px';e.style.transform=`translate(${X-n/2}px,${Y-n/2}px)`;e.style.zIndex=100+Math.round(z*10)};e.pose();e.x=x;e.z=z;e.t=t;return e})}
   suivis.push(()=>choses.forEach(e=>e.pose()));
   const enleve=(t,x)=>choses=choses.filter(e=>{const oui=e.t===t&&Math.abs(e.x-x)<.01;if(oui)e.remove();return!oui});
   function tresor(x,z,k){enleve(0,x);objets.k='';Son.tresor();onde(x,z,'#ffc629',1.8,700);for(let i=0;i<14;i++){const a=i/14*6.283,r=.8+(i%3)*.4,X=x+Math.sin(a)*r,Z=z+Math.cos(a)*r;peins(jetable('piece',[{transform:place(x,z,.4)+'scale(.4)',easing:'ease-out'},{transform:place((x+X)/2,(z+Z)/2,2+(i%4)*.3)+`scale(${s/40})`,easing:'ease-in'},{transform:place(X,Z)+'scale(.4)'}],{duration:800+i*20,z:952}),k)}}
@@ -81,7 +83,7 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
     const pt=w=>{const a=w*w,b=a*w;return[(2*b-3*a+1)*d.x+(b-2*a+w)*m0[0]+(3*a-2*b)*f.x+(b-a)*m1[0],(2*b-3*a+1)*d.z+(b-2*a+w)*m0[1]+(3*a-2*b)*f.z+(b-a)*m1[1]]};
     return u=>{const w=doux(u),p=pt(w),q=pt(Math.min(1,w+.01)),r=pt(Math.max(0,w-.01)),h=Math.atan2(q[0]-r[0],q[1]-r[1]),k=limite((u-.52)/.48,0,1),z=k-1,o=k?1+2.2*z*z*z+1.2*z*z:0;av+=tour(av,h);return[...dansEau(...p),av+tour(av,f.a)*o]}}
   function navigue(l,ms){const g=jeton,t0=performance.now(),R=l.map(j=>({c:j.c,b:bateau(j.c),f:trajet(j.dep,{x:j.x0??j.x,z:j.z0??j.z,a:j.a}),q:0,x:j.dep.x,z:j.dep.z,a:j.dep.a}));for(const j of l)if(j.p==='mini')bateau(j.c).grand(.68);let av=t0;
-    (function image(){if(g!==jeton)return;const n=performance.now(),u=Math.min(1,(n-t0)/ms),dt=Math.max(.008,(n-av)/1000);av=n;
+    (function image(){if(g!==jeton)return;const n=performance.now(),u=Math.min(1,(n-t0)/ms),dt=Math.max(.008,(n-av)/1000);av=n;cadence(dt);
       for(const r of R){const[x,z,a]=r.f(u),d=Math.hypot(x-r.x,z-r.z),w=(a-r.a)/dt;r.b.roul+=(limite(-w*.045,-.35,.35)-r.b.roul)*Math.min(1,dt*9);if(u===1)r.b.roul=0;r.b.pose(x,z,a);suitVies(r.c);r.q+=d*1.7+Math.abs(a-r.a)*.9;
         if(r.q>1){r.q=0;sillage(r.b);if(u>.5)mousse(x-(x-r.x)*3,z-(z-r.z)*3,0,0,.3,800)}r.x=x;r.z=z;r.a=a}
       if(u<1)requestAnimationFrame(image);else for(const r of R)rond(r.x,r.z,8,1.3)})()}
@@ -106,6 +108,6 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
   const coeurs=new Map();function vies(c,n,bouge){const b=flotte.get(c);let e=coeurs.get(c);if(!e){e=el('vies');e.hidden=true;coeurs.set(c,e)}e.replaceChildren(...Array.from({length:REGLES.VIES},(_,i)=>{const h=document.createElement('b');h.className=i<n?'':'perdu';return h}));const p=place(b.x,b.z,-.95*ECHELLE)+'translate(-50%,0) ';e.style.transform=p;if(bouge)anime(e,[1,1.5,1].map(q=>({transform:p+`scale(${q})`})),{duration:350});return e}
   function suitVies(c){const b=flotte.get(c),e=coeurs.get(c);if(b&&e)e.style.transform=place(b.x,b.z,-.95*ECHELLE)+'translate(-50%,0)'}
   let jeton=0;function vide(){jeton++;for(const b of[...flotte.values()])b.part();for(const e of coeurs.values())e.remove();coeurs.clear()}
-  return{el,px,monde,mesure,bateau,flotte,mousse,rond,sillage,installe,revele,objets,brouillard,coule,duel,boum,vide,jetable,suivis,get s(){return s}}}
+  return{el,px,monde,mesure,bateau,flotte,mousse,rond,sillage,installe,revele,objets,brouillard,coule,duel,boum,vide,jetable,suivis,cadence,get s(){return s}}}
 /* le petit décompte : un rond qui se vide, rouge à la fin */
 function rebours(e,s,total){s=Math.max(0,s);if(e.dataset.s===s+'/'+total)return;e.dataset.s=s+'/'+total;e.textContent=s;e.style.setProperty('--p',s/total*100+'%');e.classList.toggle('presse',s<=5)}

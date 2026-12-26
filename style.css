@@ -31,7 +31,7 @@ button{font:inherit;color:#17324d;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 
 /* l'eau et ce qui flotte dessus */
-.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=12) center/cover}
+.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=13) center/cover}
 .calque,.calque i{position:absolute;left:0;top:0;display:block;pointer-events:none}.calque{inset:0}
 .bateau{will-change:transform}.coque{display:block;width:100%;height:100%}
 .calque .vaguelette{width:44px;height:13px;border-top:3px solid #e9fffb;border-radius:50%;opacity:0;animation:vag 6s infinite}
@@ -157,7 +157,7 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 #avis{color:#17324d;background:#ffc629;border-radius:99px;padding:6px 16px;text-align:center;align-self:center;position:absolute;z-index:2;top:12px}
 
 /* ce qui flotte : la caisse au trésor et le tonneau explosif */
-.objet .image{position:static;width:100%;height:100%;background:url(objets.webp?v=12) 0 0/200% 100%;animation:flotte 1.8s ease-in-out infinite alternate}
+.objet .image{position:static;width:100%;height:100%;background:url(objets.webp?v=13) 0 0/200% 100%;animation:flotte 1.8s ease-in-out infinite alternate}
 .piece{width:15px;height:15px;margin:-7px 0 0 -7px;border-radius:50%;background:#ffc629;box-shadow:inset 0 0 0 2px #a5652f,0 0 0 1.5px #17324d}
 /* les surprises */
 .calque .brume{inset:0;z-index:930;background:radial-gradient(ellipse 30% 26% at 14% 22%,#fff,#fff0),radial-gradient(ellipse 34% 28% at 46% 14%,#fff,#fff0),radial-gradient(ellipse 32% 30% at 84% 24%,#fff,#fff0),radial-gradient(ellipse 36% 30% at 28% 62%,#fff,#fff0),radial-gradient(ellipse 34% 32% at 68% 58%,#fff,#fff0),radial-gradient(ellipse 34% 28% at 12% 92%,#fff,#fff0),radial-gradient(ellipse 36% 26% at 52% 94%,#fff,#fff0),radial-gradient(ellipse 34% 30% at 92% 88%,#fff,#fff0),#c3dde6}
@@ -166,3 +166,4 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 .calque .vague::after{content:"";position:absolute;right:0;top:0;bottom:0;width:52px;background:radial-gradient(circle at 40% 50%,#fff 0 22px,#fff0 23px) 0 0/52px 38px}
 /* dans le brouillard, les titres passent en foncé */
 .dansBrume #titre,.dansBrume #surprise p{color:#17324d;text-shadow:0 0 18px #fff}
+.leger .vaguelette{display:none}

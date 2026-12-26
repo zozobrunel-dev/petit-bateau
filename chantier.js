@@ -14,7 +14,7 @@ const cleLook=l=>{let h=7;for(const c of l.d)h=(h*31+c.charCodeAt(0))|0;return`$
 function traceEmbleme(g,d,n){const e=n/64;g.fillStyle='#fff';g.fillRect(0,0,n,n);g.lineCap=g.lineJoin='round';for(const s of d.split('.')){if(s.length<4)continue;g.strokeStyle=FEUTRES[s[0]];g.lineWidth=TAILLES[s[1]]*e;const p=[];for(let i=2;i+1<s.length;i+=2)p.push([(LETTRES.indexOf(s[i])+.5)*e,(LETTRES.indexOf(s[i+1])+.5)*e]);
   g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);g.lineTo(p[p.length-1][0]+.01,p[p.length-1][1]);g.stroke()}}
 const toile=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, lisible=c=>c.getContext('2d',{willReadFrequently:true});
-const images=new Map(), image=n=>{let i=images.get(n);if(!i){const e=new Image();i={e,ok:false,q:new Promise(r=>{e.onload=()=>(e.decode?e.decode():Promise.resolve()).catch(()=>{}).then(()=>{i.ok=true;r()})})};e.src=n+'?v=12';images.set(n,i)}return i};
+const images=new Map(), image=n=>{let i=images.get(n);if(!i){const e=new Image();i={e,ok:false,q:new Promise(r=>{e.onload=()=>(e.decode?e.decode():Promise.resolve()).catch(()=>{}).then(()=>{i.ok=true;r()})})};e.src=n+'?v=13';images.set(n,i)}return i};
 /* certains navigateurs très protégés faussent la lecture des images : dans ce cas on garde le bateau blanc */
 const FIABLE=(()=>{try{const g=lisible(toile(2));g.fillStyle='rgb(100,50,200)';g.fillRect(0,0,2,2);const d=g.getImageData(0,0,2,2).data;return[100,50,200].every((v,i)=>Math.abs(d[i]-v)<9&&Math.abs(d[i+12]-v)<9)}catch{return false}})();
 const brouillon=lisible(toile(CASE));
@@ -29,7 +29,9 @@ const pixelsEmbleme=d=>{const g=lisible(toile(64));traceEmbleme(g,d,64);return g
 const peints=new Map();
 function peinture(l){const k=cleLook(l);let p=peints.get(k);if(p){peints.delete(k);peints.set(k,p);return p}
   const a=image(`forme${l.f}.webp`),b=image(`plan${l.f}.webp`),rgb=hex(COULEURS[l.t][0]),cases=[];let emb=null;
-  p={quand:Promise.all([a.q,b.q]),montre(g,i){if(!a.ok||!b.ok)return false;emb=emb||pixelsEmbleme(l.d);const c=cases[i]||(cases[i]=colorie(a.e,b.e,(i%8)*CASE,(i>>3)*CASE,rgb,emb));g.clearRect(0,0,CASE,CASE);g.drawImage(c,0,0);return true}};
+  p={quand:Promise.all([a.q,b.q]),montre(g,i){if(!a.ok||!b.ok)return false;emb=emb||pixelsEmbleme(l.d);const c=cases[i]||(cases[i]=colorie(a.e,b.e,(i%8)*CASE,(i>>3)*CASE,rgb,emb));g.clearRect(0,0,CASE,CASE);g.drawImage(c,0,0);return true},
+    /* prépare tous les angles à l'avance, un par un, pour que le premier virage ne saccade pas */
+    chauffe(){if(p.chaud||!FIABLE)return;p.chaud=true;let i=0;const suite=()=>{if(peints.get(k)!==p||i>=64)return;emb=emb||pixelsEmbleme(l.d);while(i<64&&cases[i])i++;if(i<64)cases[i]=colorie(a.e,b.e,(i%8)*CASE,(i>>3)*CASE,rgb,emb);setTimeout(suite,25)};suite()}};
   peints.set(k,p);if(peints.size>9)peints.delete(peints.keys().next().value);return p}
 /* une petite image du bateau, tout de suite, sans charger les 64 angles */
 function vignette(l,c=toile(CASE)){const a=image('vues.webp'),b=image('vuesplan.webp'),k=c.dataset.k=cleLook(l);const f=()=>{if(c.dataset.k!==k)return;const g=c.getContext('2d');g.clearRect(0,0,CASE,CASE);g.drawImage(colorie(a.e,b.e,l.f%5*CASE,(l.f/5|0)*CASE,hex(COULEURS[l.t][0]),pixelsEmbleme(l.d)),0,0)};a.ok&&b.ok?f():Promise.all([a.q,b.q]).then(f);return c}

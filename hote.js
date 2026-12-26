@@ -24,7 +24,7 @@ function hote(){
       p.m=d.m&&p.v>0?1:0;p.tx=limite(+d.tx||0,-11,11);p.tz=limite(+d.tz||0,-7,7);const et=limite(+d.et||0,0,2)|0;if(et!==p.et){if(et===2)Son.tape();p.et=et;tableau();verifie()}},
     /* chaque portable ne reçoit que son propre bateau (m), jamais celui des autres. lk : le look bien reçu ; w : combien sont encore au chantier ;
        f : je suis un fantôme ; cote : mon côté pendant le duel ; p : mon pouvoir ; q : la question */
-    etat(j){const o={c:j.c,ph,k:cle(),e:+ECHELLE.toFixed(3),n:prets().length,w:reseau.joueurs.filter(b=>!valide(b)).length,lk:j.look?cleLook(j.look):''},p=P.find(b=>b.id===j.id);if(ph==='balade'){const b=bal.F.get(j.id);if(b)o.m=lieu(b);o.pris=pris(j);if(!j.at&&j.look&&pris(j).includes(j.look.t))o.conflit=1;return o}
+    etat(j){const o={c:j.c,ph,k:cle(),ech:+ECHELLE.toFixed(3),n:prets().length,w:reseau.joueurs.filter(b=>!valide(b)).length,lk:j.look?cleLook(j.look):''},p=P.find(b=>b.id===j.id);if(ph==='balade'){const b=bal.F.get(j.id);if(b)o.m=lieu(b);o.pris=pris(j);if(!j.at&&j.look&&pris(j).includes(j.look.t))o.conflit=1;return o}
       o.dans=p?1:0;if(p){o.v=p.v-(ph==='tir'&&p.coup?1:0);o.f=p.v>0?0:1;o.cote=p.cote;o.p=p.p;o.duel=vivants().length===2?1:0}
       if(ph==='des'){o.et=etape;if(etape==='surprise')o.msg=annonce[annonce.length-1];o.s=reste();if(p){o.de=p.de;o.nde=p.nde;o.hors=p.hors}}
       if((ph==='des'||ph==='quiz')&&elu){o.moi=p===elu?1:0;o.qui=nomDe(elu.look)}
@@ -49,7 +49,7 @@ function hote(){
   function prepare(){grossit(rate);if(rate)annonce.push(ECHELLE<2.5?'Personne touché ! Tout grossit de 20 %':'Personne touché ! Tout est géant');const h=()=>Math.random()*2-1;ev=null;
     if(tour%3===0){if(!suite.length)suite=choisis(['brouillard','vague','tonneau']);ev={t:suite.pop()};if(ev.t==='vague')ev.sens=Math.random()<.5?-1:1;if(ev.t==='tonneau'){ev.x=arr(h()*2);ev.z=arr(h()*3)}
       annonce.push({brouillard:'Surprise ! Un épais brouillard',vague:`Surprise ! Une vague géante arrive ${ev.sens>0?'de la gauche':'de la droite'}`,tonneau:'Surprise ! Un tonneau explosif'}[ev.t])}
-    if(!coffres.length){const x=arr(4+Math.random()*4.5),z=arr(h()*4.6),s=Math.random()<.5?-1:1;/* en duel, une caisse de chaque côté */coffres=vivants().length===2?[{x,z},{x:-x,z:-z}]:[{x:x*s,z}]}}
+    /* la caisse change de place à chaque tour, loin de l'ancienne et du tonneau */const avant=coffres;for(let n=0;n<40;n++){const x=arr(3+Math.random()*5.5),z=arr(h()*4.4),s=Math.random()<.5?-1:1;/* en duel, une caisse de chaque côté */coffres=vivants().length===2?[{x,z},{x:-x,z:-z}]:[{x:x*s,z}];if(coffres.every(c=>avant.every(a=>Math.hypot(a.x-c.x,a.z-c.z)>4.5)&&(ev?.t!=='tonneau'||Math.hypot(ev.x-c.x,ev.z-c.z)>3)))break}}
   const objets=()=>[...coffres.map(o=>[0,o.x,o.z]),...(ev?.t==='tonneau'?[[1,ev.x,ev.z]]:[])];
   /* le vrai lancer : le dé part comme le doigt l'a jeté (fx,fy), roule, rebondit, et son chiffre est la face où il s'arrête (de.js) */
   const table=creeTable($('des'));
@@ -66,13 +66,13 @@ function hote(){
   /* ---- 4. la révélation ---- */
   function tire(){if(ph!=='place')return;const l=P.map(p=>({c:p.c,x:p.x,z:p.z,a:p.a,v:p.v,p:p.p,m:p.m,tx:p.tx,tz:p.tz,cote:p.cote,fan:p.v<=0,look:lookDe(p),dep:p.dep})),V=l.filter(b=>!b.fan),ton=ev?.t==='tonneau'?ev:null,sens=ev?.t==='vague'?ev.sens:0,range=()=>{ecarte(V);if(ton)evite(V,ton)};range();
     /* le plus proche d'une caisse, s'il est dessus, la gagne */
-    const gagne=[];for(const o of coffres){const b=V.map(b=>[Math.hypot(b.x-o.x,b.z-o.z),b]).sort((a,b)=>a[0]-b[0])[0];if(b[0]<1.25*ECHELLE)gagne.push({c:b[1].c,x:o.x,z:o.z})}
+    const gagne=[];for(const o of coffres){const b=V.map(b=>[Math.hypot(b.x-o.x,b.z-o.z),b]).sort((a,b)=>a[0]-b[0])[0];if(b[0]<1.1*ECHELLE)gagne.push({c:b[1].c,x:o.x,z:o.z})}
     for(const b of l){b.x0=arr(b.x);b.z0=arr(b.z)}if(sens){for(const b of V)[b.x,b.z]=dansZone(b.cote)(b.x+sens*REGLES.VAGUE,b.z);range()}
     for(const b of l){b.x=arr(b.x);b.z=arr(b.z);b.a=arr(b.a);const p=P.find(q=>q.c===b.c);p.avant=p.dep={x:b.x,z:b.z,a:b.a}}
     const t=calculeTirs(V,ton),b=calculeBombes(l.filter(b=>b.fan),V),o=calculeTorpilles(V),x=ton&&explosionTonneau(ton,V,t,[...b,...o]);tirs={l,t,b,o,x,gagne,t0:T()};passe('tir');
     fin=T()+sc.revele(l,t,b,o,c=>{const p=P.find(q=>q.c===c);if(p&&ph==='tir'){p.coup=1;reseau.pousse()}},{sens,ton:x,tresors:gagne})}
   function apres(){const touches=new Set([...tirs.t.map(t=>t.cible),...[...tirs.b,...tirs.o,...(tirs.x?[tirs.x]:[])].flatMap(b=>b.touches)]);rate=!P.some(p=>p.v>0&&touches.has(p.c));for(const p of P){if(p.v>0&&touches.has(p.c))p.v--;p.coup=0}
-    if(tirs.gagne.length){for(const g of tirs.gagne)P.find(p=>p.c===g.c).coffre=1;coffres=[]}
+    if(tirs.gagne.length){for(const g of tirs.gagne)P.find(p=>p.c===g.c).coffre=1}
     /* un fantôme n'a plus de côté */for(const p of P)if(p.v<=0)p.cote=0;
     const V=vivants();if(V.length>1&&P.some(la))return des();if(V.length>1)V.sort((a,b)=>b.v-a.v);
     gagnant=V.length?V[0].c:-1;ECHELLE=1;sc.objets([]);sc.vide();sc.duel(false);if(V.length){Son.victoire();sc.bateau(gagnant,V[0].look).pose(0,.5,.5).grand(1.9).arrive();for(let i=1;i<7;i++)setTimeout(()=>{if(ph!=='fin')return;sc.rond(0,.5,14,3);sc.boum((i%2?-1:1)*(3+i*.6),-2+i*.8%4,COULEURS[(V[0].look.t+i*(i%2))%10][0],.6)},i*450)}else{pose();Son.faux()}passe('fin')}

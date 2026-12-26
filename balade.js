@@ -1,6 +1,6 @@
 /* LA BALADE en attendant la partie : chacun conduit son bateau au joystick. liste() rend [{id,c,x,y (joystick),look}]. */
 function creeBalade(sc,liste){const F=new Map();let av=performance.now(),actif=false;
-  function tour(){if(!actif)return;requestAnimationFrame(tour);const n=performance.now();let dt=Math.min(.12,(n-av)/1000);av=n;const L=liste();
+  function tour(){if(!actif)return;requestAnimationFrame(tour);const n=performance.now();let dt=Math.min(.12,(n-av)/1000);av=n;sc.cadence(dt);const L=liste();
     for(const[id,b]of F)if(!L.some(j=>j.id===id)){sc.rond(b.x,b.z);b.v.part();F.delete(id)}
     for(const j of L){let b=F.get(j.id);if(!b){const p=DEPART[j.c];b={...neuf(p[0],p[1],p[0]<0?1.57:-1.57),c:j.c,v:sc.bateau(j.c,j.look)};F.set(j.id,b);b.v.pose(b.x,b.z,b.a).arrive();Son.pouet(j.look.f)}
       b.v.habille(j.look);
