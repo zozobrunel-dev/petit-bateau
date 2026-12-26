@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Petit bateau</title>
+<meta name="claude:search" content="Essai de jeu : de petits bateaux télécommandés en 3D cartoon sur une eau bleue avec de mini-vagues. L'ordinateur montre l'eau, chaque portable devient la télécommande d'un bateau avec un gros joystick, relié en scannant un QR code. Se joue aussi avec les flèches du clavier.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="mare" aria-label="L'eau et les petits bateaux" hidden></canvas>
+<div id="lien" hidden><canvas id="qr" aria-label="QR code vers la manette"></canvas><p>Scanne avec ton portable</p></div>
+<main id="telecommande" hidden>
+  <i class="antenne"></i>
+  <div class="boitier">
+    <i class="vis a"></i><i class="vis b"></i><i class="vis c"></i><i class="vis d"></i>
+    <div class="voyant"><i id="led"></i><span id="etat" role="status">Je cherche le bateau</span></div>
+    <div id="socle" role="application" aria-label="Joystick du bateau"><div id="manche"></div></div>
+    <div class="grille" aria-hidden="true"></div>
+  </div>
+</main>
+<script src="qrcode.js"></script>
+<script src="peerjs.js"></script><script src="three.js"></script><script src="mare.js"></script><script src="reseau.js"></script><script src="jeu.js"></script>
+</body>
+</html>
