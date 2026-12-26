@@ -12,7 +12,7 @@ function ouvreEcran(pret,change){
   /* un message d'un portable, par n'importe quel chemin ; repond(o) lui répond par le même */
   function recoit(d,repond,direct){if(!d||typeof d.id!=='string')return;const id=d.id.replace(/[^a-z0-9]/g,'').slice(0,12),t=performance.now();if(!id)return;
     let j=joueurs.find(k=>k.id===id);if(d.fin){if(j)enleve(j);return}
-    if(!j){let c=0;while(joueurs.some(k=>k.c===c))c++;if(c>7){repond({plein:1});return}j={id,c,x:0,y:0,n:0,vu:t,rep:0};joueurs.push(j);change(joueurs.length)}
+    if(!j){let c=0;while(joueurs.some(k=>k.c===c))c++;if(c>3){repond({plein:1});return}j={id,c,x:0,y:0,n:0,vu:t,rep:0};joueurs.push(j);change(joueurs.length)}
     j.vu=t;if(+d.n>=j.n||j.n-d.n>5000){const v=n=>Math.min(1,Math.max(-1,+n||0));j.n=+d.n||0;j.x=v(d.x);j.y=v(d.y)}
     const cle=direct?'repD':'repR';if(t-(j[cle]||-9e9)>900){j[cle]=t;repond({c:j.c})}}
   function secours(){relais?.ferme();const k=code;relais=ouvreRelais(sujet(k,'ecran'),d=>recoit(d,o=>relais.envoie(sujet(k,String(d.id).replace(/[^a-z0-9]/g,'').slice(0,12)),o),false),()=>{if(k===code)pret(k)})}

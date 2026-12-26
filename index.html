@@ -5,7 +5,7 @@
 <title>Petit bateau</title>
 <meta name="claude:search" content="Essai de jeu : de petits bateaux télécommandés en 3D cartoon sur une eau bleue avec de mini-vagues. L'ordinateur montre l'eau, chaque portable devient la télécommande d'un bateau avec un gros joystick, relié en scannant un QR code. Se joue aussi avec les flèches du clavier.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="mare" aria-label="L'eau et les petits bateaux" hidden></canvas>
@@ -25,7 +25,7 @@
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="qrcode.js?v=4"></script>
-<script src="peerjs.js?v=4"></script><script src="three.js?v=4"></script><script src="dessin2d.js?v=4"></script><script src="mare.js?v=4"></script><script src="secours.js?v=4"></script><script src="reseau.js?v=4"></script><script src="jeu.js?v=4"></script>
+<script src="qrcode.js?v=5"></script>
+<script src="peerjs.js?v=5"></script><script src="three.js?v=5"></script><script src="dessin2d.js?v=5"></script><script src="mare.js?v=5"></script><script src="secours.js?v=5"></script><script src="reseau.js?v=5"></script><script src="jeu.js?v=5"></script>
 </body>
 </html>

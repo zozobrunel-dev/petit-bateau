@@ -6,7 +6,7 @@ code?manette():ecran();
 function manette(){
   $('telecommande').hidden=false;
   const socle=$('socle'),manche=$('manche');let doigt=null;
-  const dit=ouvreManette(code,(e,c)=>{$('led').classList.toggle('ok',e==='ok');$('etat').textContent={ok:'Connecté',plein:'Il y a déjà 8 bateaux',cherche:'Je cherche le bateau',absent:'Rescanne le QR code',bloque:'Ce réseau bloque le jeu'}[e];if(e==='ok'&&COULEURS[c])$('telecommande').style.setProperty('--c',COULEURS[c][0])});
+  const dit=ouvreManette(code,(e,c)=>{$('led').classList.toggle('ok',e==='ok');$('etat').textContent={ok:'Connecté',plein:'Il y a déjà 4 bateaux',cherche:'Je cherche le bateau',absent:'Rescanne le QR code',bloque:'Ce réseau bloque le jeu'}[e];if(e==='ok'&&COULEURS[c])$('telecommande').style.setProperty('--c',COULEURS[c][0])});
   const pose=(a,b)=>{const r=socle.clientWidth*.3;manche.style.transform=`translate(${a*r}px,${b*r}px)`;dit(a,b)};
   const suit=e=>{const b=socle.getBoundingClientRect(),r=b.width*.36;let a=(e.clientX-b.left-b.width/2)/r,c=(e.clientY-b.top-b.height/2)/r;const l=Math.hypot(a,c);if(l>1){a/=l;c/=l}pose(a,c)};
   const lache=e=>{if(e&&e.pointerId!==doigt)return;doigt=null;pose(0,0)};
@@ -29,5 +29,5 @@ function ecran(){
   /* dans l'aperçu Claude, les portables sont bloqués : seulement le clavier */
   const joueurs=window.claude||typeof Peer==='undefined'?[]:ouvreEcran(dessine,k=>{n=k;montre()});
   const seul={id:'clavier',c:0,x:0,y:0};
-  demarre($('mare'),()=>{const x=(touches.d||0)-(touches.g||0),y=(touches.b||0)-(touches.h||0),l=Math.hypot(x,y)||1;if(joueurs.length)return joueurs;seul.x=x/l;seul.y=y/l;return[seul]})}
+  demarre($('mare'),()=>{const x=(touches.d||0)-(touches.g||0),y=(touches.b||0)-(touches.h||0),l=Math.hypot(x,y)||1;if(joueurs.length)return joueurs;seul.x=x/l;seul.y=y/l;return window.claude||window.ESSAI_CLAVIER?[seul]:joueurs})}
 }
