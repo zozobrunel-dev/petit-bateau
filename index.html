@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Petit bateau</title>
-<meta name="claude:search" content="Jeu de bateaux télécommandés pour 1 à 4 portables, en dessin cartoon. L'ordinateur montre l'eau ; chacun scanne un QR code, place son bateau et vise en secret sur son portable, puis tous les bateaux sont révélés et les canons tirent en même temps. Le dernier à flot gagne.">
+<meta name="claude:search" content="Jeu de bateaux télécommandés pour 1 à 4 portables, en dessin cartoon. L'ordinateur montre l'eau ; chacun scanne un QR code, choisit et décore son bateau, place son bateau et vise en secret sur son portable, puis tous les bateaux sont révélés et les canons tirent en même temps. Le dernier à flot gagne.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="mare" hidden></div>
@@ -14,15 +14,27 @@
 <p id="note" hidden></p>
 <main id="tel" hidden>
   <div id="carte"></div>
-  <div class="hautel"><span class="voyant"><i id="led"></i><span id="etat" role="status">Je cherche le bateau</span></span><p id="consigne" role="status"></p><span id="chrono" class="rebours" hidden></span></div>
+  <div class="hautel"><span class="voyant"><i id="led"></i><span id="etat" role="status">Je cherche le bateau</span></span><p id="consigne" role="status"></p><span id="coeurs" class="vies" hidden></span><span id="chrono" class="rebours" hidden></span></div>
   <div id="socle" role="application" aria-label="Joystick"><div id="manche"></div></div>
+  <button id="changer" hidden>Mon bateau</button>
   <button id="action" hidden></button>
+  <section id="atelier" hidden>
+    <div class="etape" id="choix">
+      <div class="apercu"><canvas id="apercu" width="256" height="256"></canvas><b id="nom" role="status"></b></div>
+      <div class="cote"><div id="formes" role="group" aria-label="Forme du bateau"></div><div id="couleurs" role="group" aria-label="Couleur du bateau"></div><button class="gros" id="versDessin">Dessiner mon emblème</button></div>
+    </div>
+    <div class="etape" id="dessin" hidden>
+      <canvas id="papier" width="640" height="640" aria-label="Dessine ton emblème avec le doigt"></canvas>
+      <div id="feutres" role="group" aria-label="Feutres"></div>
+      <div class="fin"><canvas id="apercu2" width="256" height="256"></canvas><div class="ligne"><button id="annule">Annuler</button><button id="efface">Effacer</button></div><div class="ligne"><button id="retour">Retour</button><button class="gros" id="fini">C’est prêt !</button></div></div>
+    </div>
+  </section>
 </main>
 <script>
 /* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="qrcode.js?v=7"></script><script src="peerjs.js?v=7"></script><script src="regles.js?v=7"></script><script src="scene.js?v=7"></script><script src="balade.js?v=7"></script><script src="secours.js?v=7"></script><script src="reseau.js?v=7"></script><script src="hote.js?v=7"></script><script src="manette.js?v=7"></script><script src="jeu.js?v=7"></script>
+<script src="qrcode.js?v=8"></script><script src="peerjs.js?v=8"></script><script src="regles.js?v=8"></script><script src="chantier.js?v=8"></script><script src="scene.js?v=8"></script><script src="balade.js?v=8"></script><script src="secours.js?v=8"></script><script src="reseau.js?v=8"></script><script src="hote.js?v=8"></script><script src="atelier.js?v=8"></script><script src="manette.js?v=8"></script><script src="jeu.js?v=8"></script>
 </body>
 </html>

@@ -1,25 +1,24 @@
 /* LA SCÈNE, la même sur l'ordinateur et les portables. Aucune 3D et rien de plein écran à redessiner :
    l'eau est une image fixe, et seuls les petits morceaux qui bougent sont redessinés. Très léger, même sans carte graphique.
-   creeScene(boite, {petit, marge}) : petit = images légères pour portable. */
+   creeScene(boite, {petit, marge}) : petit = pour portable, moins de vagues. */
 const TB=REGLES.TB, PENTE=.742, ANGLES=64;
 function creeScene(boite,{petit=false,haut=0,bas=0}={}){
   const el=(cl,par=calque)=>{const e=document.createElement('i');e.className=cl;par.append(e);return e};
   boite.classList.add('eau');const calque=document.createElement('div');calque.className='calque';boite.append(calque);
   let W=0,H=0,s=30,ox=0,oy=0;const flotte=new Map(),suivis=[];
   const px=(x,z,y=0)=>[ox+x*s,oy+z*s*PENTE-y*s*.67], monde=(X,Y)=>[(X-ox)/s,(Y-oy)/s/PENTE];
-  for(let c=0;c<4;c++)new Image().src=`${petit?'petit':'bateau'}${c}.webp?v=7`;
   /* les mini-vagues : quelques traits blancs qui apparaissent et s'effacent */
   for(let i=0;i<(petit?9:16);i++){const v=el('vaguelette');v.style.left=(i*61.8+7)%100+'%';v.style.top=(i*75.5+9)%96+'%';v.style.animationDelay=-i*.83+'s'}
   function mesure(){const w=boite.clientWidth,g=boite.clientHeight;if(!w||(w===W&&g===H))return;W=w;H=g;const h=H-haut-bas;s=Math.min(W/(REGLES.L+.4),h/(REGLES.H*PENTE+.9));ox=W/2;oy=haut+h/2+.25*s;for(const b of flotte.values()){b.taille();b.dessine()}for(const f of suivis)f()}
   new ResizeObserver(mesure).observe(boite);mesure();
   const anime=(e,k,o)=>{const a=e.animate(k,{fill:'both',...o});return a.finished.catch(()=>{})}, jetable=(cl,k,o)=>{const e=el(cl);e.style.zIndex=o.z||900;delete o.z;anime(e,k,o).then(()=>e.remove());return e};
   /* un bateau : une image parmi 64 angles */
-  function bateau(c,cle=c){let b=flotte.get(cle);if(b)return b;const e=el('bateau'),im=el('coque',e);im.style.backgroundImage=`url(${petit?'petit':'bateau'}${c}.webp?v=7)`;
-    b={e,c,x:0,z:0,a:0,roul:0,_i:-1,taille(){const t=Math.round(3.8*s*TB);e.style.width=e.style.height=t+'px';im.style.backgroundSize=t*8+'px';b.t=t;b._i=-1},
-      dessine(){const i=((Math.round(b.a/(2*Math.PI)*ANGLES)%ANGLES)+ANGLES)%ANGLES,[X,Y]=px(b.x,b.z,.6*TB);if(i!==b._i){b._i=i;im.style.backgroundPosition=`${-(i%8)*b.t}px ${-(i>>3)*b.t}px`}
+  function bateau(c,look){let b=flotte.get(c);if(b){if(look)b.habille(look);return b}const e=el('bateau'),im=toile(CASE),g=im.getContext('2d');im.className='coque';e.append(im);let p=null,cl='';
+    b={e,c,habille(l){const k=cleLook(l);if(k===cl)return b;cl=k;const q=p=peinture(l);b._i=-1;q.quand.then(()=>{if(q===p){b._i=-1;b.dessine()}});return b},x:0,z:0,a:0,roul:0,_i:-1,taille(){const t=Math.round(3.8*s*TB);e.style.width=e.style.height=t+'px';b.t=t},
+      dessine(){const i=((Math.round(b.a/(2*Math.PI)*ANGLES)%ANGLES)+ANGLES)%ANGLES,[X,Y]=px(b.x,b.z,.6*TB);if(i!==b._i&&p?.montre(g,i))b._i=i;
         e.style.transform=`translate(${(X-b.t/2).toFixed(1)}px,${(Y-b.t/2).toFixed(1)}px) rotate(${(b.roul*30).toFixed(1)}deg)`;const zi=100+Math.round(b.z*10);if(zi!==b._z){b._z=zi;e.style.zIndex=zi}},
-      pose(x,z,a){b.x=x;b.z=z;b.a=a;b.dessine();return b},voile(o){e.style.opacity=o;return b},arrive(){anime(im,[{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});rond(b.x,b.z);return b},part(){e.remove();flotte.delete(cle)}};
-    flotte.set(cle,b);b.taille();return b}
+      pose(x,z,a){b.x=x;b.z=z;b.a=a;b.dessine();return b},arrive(){anime(im,[{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});rond(b.x,b.z);return b},part(){e.remove();flotte.delete(c)}};
+    flotte.set(c,b);b.taille();if(look)b.habille(look);return b}
   const place=(x,z,y=0)=>{const[X,Y]=px(x,z,y);return`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) `};
   /* l'écume : des ronds blancs qui grandissent puis fondent */
   function mousse(x,z,vx=0,vz=0,r=.17,d=900){r*=TB;vx*=TB;vz*=TB;const t=2*r*s/20,p=place(x,z),q=place(x+vx,z+vz);jetable('mousse',[{transform:p+'scale(0)'},{transform:place(x+vx*.4,z+vz*.4)+`scale(${t})`,offset:.35},{transform:q+'scale(0)'}],{duration:d,z:90})}
@@ -31,8 +30,24 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
   /* le boulet rebondit sur l'eau comme un galet */
   function boulet(b,L){const sx=Math.sin(b.a),sz=Math.cos(b.a),d0=.8,n=Math.max(1,Math.round((L-d0)/2.4)),k=[],d=Math.max(.05,L-d0);for(let i=0;i<=n*8;i++){const u=i/(n*8),q=d0+d*u,h=Math.abs(Math.sin(u*n*Math.PI))*.5*(1-u*.4)+(.35*(1-u));k.push({transform:place(b.x+sx*q,b.z+sz*q,h+.1)+`scale(${s/42})`})}
     const D=Math.max(90,d/REGLES.VITESSE*1000);fumee(b.x+sx*.85,b.z+sz*.85,.4);for(let i=1;i<n;i++)setTimeout(()=>rond(b.x+sx*(d0+d*i/n),b.z+sz*(d0+d*i/n),5,.7),D*i/n);jetable('boulet',k,{duration:D,z:940});return D}
-  /* la révélation : l = bateaux {c,x,z,a,v}, tirs = calculeTirs(l). Dure REGLES.FIN_TIR. touche(c) est appelé à chaque impact */
-  function revele(l,tirs,touche=()=>{}){vide();const coups={};l.forEach((j,i)=>{const b=bateau(j.c).pose(j.x,j.z,j.a);b.e.style.visibility='hidden';const v=vies(j.c,j.v);setTimeout(()=>{b.e.style.visibility='';b.arrive();v.hidden=false},i*110)});
+  /* place les bateaux là où ils étaient, avec leurs cœurs : l = [{c,x,z,a,v,look}] */
+  function installe(l){vide();for(const j of l){bateau(j.c,j.look).pose(j.x,j.z,j.a);vies(j.c,j.v).hidden=false}}
+  /* le chemin d'un bateau, de d à f : il part droit devant, prend un virage, puis dérape pour finir dans la direction de son tir. u va de 0 à 1 */
+  function trajet(d,f){const dx=f.x-d.x,dz=f.z-d.z,L=Math.hypot(dx,dz),tour=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),doux=u=>u<.5?2*u*u:1-(2-2*u)**2/2;
+    if(L<1.6){/* presque sur place : un tour complet en dérapage */const e=tour(d.a,f.a),s=e<0?-1:1;return u=>{const w=doux(u),a=d.a+(e+s*6.283)*w,r=.9*Math.sin(Math.PI*w);return[...dansEau(d.x+dx*w+Math.sin(a+s*1.57)*r,d.z+dz*w+Math.cos(a+s*1.57)*r),a]}}
+    const cap=Math.atan2(dx,dz),s=tour(cap,f.a)<0?-1:1,m0=[Math.sin(d.a)*L*.9,Math.cos(d.a)*L*.9],m1=[Math.sin(cap-s*.75)*L,Math.cos(cap-s*.75)*L];let av=d.a;
+    const pt=w=>{const a=w*w,b=a*w;return[(2*b-3*a+1)*d.x+(b-2*a+w)*m0[0]+(3*a-2*b)*f.x+(b-a)*m1[0],(2*b-3*a+1)*d.z+(b-2*a+w)*m0[1]+(3*a-2*b)*f.z+(b-a)*m1[1]]};
+    return u=>{const w=doux(u),p=pt(w),q=pt(Math.min(1,w+.01)),r=pt(Math.max(0,w-.01)),h=Math.atan2(q[0]-r[0],q[1]-r[1]),k=limite((u-.52)/.48,0,1),z=k-1,o=k?1+2.2*z*z*z+1.2*z*z:0;av+=tour(av,h);return[...dansEau(...p),av+tour(av,f.a)*o]}}
+  function navigue(l,ms){const g=jeton,t0=performance.now(),R=l.map(j=>({b:bateau(j.c),f:trajet(j.dep,j),q:0,x:j.dep.x,z:j.dep.z,a:j.dep.a}));for(const j of l)vies(j.c,j.v).hidden=true;let av=t0;
+    (function image(){if(g!==jeton)return;const n=performance.now(),u=Math.min(1,(n-t0)/ms),dt=Math.max(.008,(n-av)/1000);av=n;
+      for(const r of R){const[x,z,a]=r.f(u),d=Math.hypot(x-r.x,z-r.z),w=(a-r.a)/dt;r.b.roul+=(limite(-w*.045,-.35,.35)-r.b.roul)*Math.min(1,dt*9);if(u===1)r.b.roul=0;r.b.pose(x,z,a);r.q+=d*1.7+Math.abs(a-r.a)*.9;
+        if(r.q>1){r.q=0;sillage(r.b);if(u>.5)mousse(x-(x-r.x)*3,z-(z-r.z)*3,0,0,.3,800)}r.x=x;r.z=z;r.a=a}
+      if(u<1)requestAnimationFrame(image);else for(const j of l){rond(j.x,j.z,8,1.3);vies(j.c,j.v).hidden=false}})()}
+  /* la révélation : 3, 2, 1, tout le monde navigue vers sa cachette en même temps, puis les canons tirent.
+     l = bateaux {c,x,z,a,v,look,dep (d'où il part)}, tirs = calculeTirs(l). Dure REGLES.FIN_TIR. touche(c) est appelé à chaque impact */
+  function revele(l,tirs,touche=()=>{}){installe(l.map(j=>({...j,...j.dep})));const coups={},C=REGLES.COMPTE,v0=jeton;
+    [3,2,1].forEach((n,i)=>setTimeout(()=>{if(v0!==jeton)return;const p=`translate(${W/2}px,${H/2}px) translate(-50%,-50%) `;jetable('compte',[{transform:p+'scale(.3)',opacity:0},{transform:p+'scale(1.12)',opacity:1,offset:.25},{transform:p+'scale(1)',opacity:1,offset:.75},{transform:p+'scale(.8)',opacity:0}],{duration:C,z:980}).textContent=n},i*C));
+    setTimeout(()=>v0===jeton&&navigue(l,REGLES.TRAJET),3*C);
     const g=jeton;setTimeout(()=>{if(g!==jeton)return;for(const t of tirs){const j=l.find(k=>k.c===t.c),b=flotte.get(t.c);if(!j||!b)continue;const D=boulet(j,t.L),sx=Math.sin(j.a),sz=Math.cos(j.a);anime(b.e.firstChild,[{transform:'none'},{transform:`translate(${-sx*.17*s}px,${-sz*.13*s}px)`,offset:.2},{transform:'none'}],{duration:320});
       setTimeout(()=>{if(g!==jeton)return;const o=l.find(k=>k.c===t.cible);if(!o){gerbe(j.x+sx*t.L,j.z+sz*t.L);return}
         boum(j.x+sx*t.L,j.z+sz*t.L);const n=coups[o.c]=(coups[o.c]||0)+1,cb=flotte.get(o.c);touche(o.c);vies(o.c,Math.max(0,o.v-n),true);
@@ -41,6 +56,6 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
   /* les cœurs sous un bateau */
   const coeurs=new Map();function vies(c,n,bouge){const b=flotte.get(c);let e=coeurs.get(c);if(!e){e=el('vies');e.hidden=true;coeurs.set(c,e)}e.replaceChildren(...Array.from({length:REGLES.VIES},(_,i)=>{const h=document.createElement('b');h.className=i<n?'':'perdu';return h}));const p=place(b.x,b.z,-.95)+'translate(-50%,0) ';e.style.transform=p;if(bouge)anime(e,[1,1.5,1].map(q=>({transform:p+`scale(${q})`})),{duration:350});return e}
   let jeton=0;function vide(){jeton++;for(const b of[...flotte.values()])b.part();for(const e of coeurs.values())e.remove();coeurs.clear()}
-  return{el,px,monde,mesure,bateau,flotte,mousse,rond,sillage,revele,vide,jetable,suivis,get s(){return s}}}
+  return{el,px,monde,mesure,bateau,flotte,mousse,rond,sillage,installe,revele,vide,jetable,suivis,get s(){return s}}}
 /* le petit décompte : un rond qui se vide, rouge à la fin */
 function rebours(e,s,total){s=Math.max(0,s);if(e.dataset.s===s+'/'+total)return;e.dataset.s=s+'/'+total;e.textContent=s;e.style.setProperty('--p',s/total*100+'%');e.classList.toggle('presse',s<=5)}
