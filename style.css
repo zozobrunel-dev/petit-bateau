@@ -1,8 +1,8 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#2bb0c4;font:700 17px/1.3 ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,sans-serif;color:#17324d;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-#mare{position:fixed;inset:0;width:100%;height:100%;display:block}
-#lien{transition:opacity .4s;position:fixed;left:20px;bottom:20px;background:#fff;border-radius:18px;padding:14px 14px 10px;text-align:center;box-shadow:0 5px 0 #17324d38}
+#mare{position:fixed;inset:0}
+#lien{z-index:2000;transition:opacity .4s;position:fixed;left:20px;bottom:20px;background:#fff;border-radius:18px;padding:14px 14px 10px;text-align:center;box-shadow:0 5px 0 #17324d38}
 #qr{width:168px;height:168px;display:block;margin:0 auto 6px;image-rendering:pixelated}
 
 /* la télécommande : tout l'écran du portable */
@@ -17,9 +17,52 @@ html,body{height:100%;overflow:hidden;background:#2bb0c4;font:700 17px/1.3 ui-ro
 @keyframes cli{50%{opacity:.35}}
 #socle{position:relative;width:min(68vw,54vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0e2234 30%,#1d3c59 31% 62%,#17324d 63%);box-shadow:0 0 0 10px #0002,inset 0 10px 0 #0b1b2a;touch-action:none}
 #manche{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff 0 9%,#fff6e2 24%,#f3e7cb 68%,#cdbd98);box-shadow:0 10px 0 #07131e80;will-change:transform}
-.grille{width:120px;height:44px;background:radial-gradient(circle,#0006 32%,#0000 36%) 0 0/15px 15px}
-@media(orientation:landscape){.grille{display:none}.boitier{padding:12px}.voyant{position:absolute;left:52px;top:18px}#socle{width:min(60vh,50vw)}}
+@media(orientation:landscape){.boitier{padding:12px}.voyant{position:absolute;left:52px;top:18px}#socle{width:min(60vh,50vw)}#telecommande #lancer{position:absolute;right:24px;bottom:34px;max-width:24vw}}
 @media(prefers-reduced-motion:reduce){#led{animation:none}}
 #lien.discret{opacity:0}
 #note{position:fixed;right:14px;bottom:12px;max-width:45vw;background:#17324d;color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;z-index:5;user-select:text;-webkit-user-select:text}
-#film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+button{font:inherit;color:#17324d;border:0;cursor:pointer;touch-action:manipulation}
+#lancer{background:#fff;border-radius:99px;font-size:21px;padding:17px 30px;box-shadow:0 7px 0 #0003}
+#lancer:active,#action:active{transform:translateY(5px);box-shadow:0 2px 0 #0003}
+button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
+
+/* l'eau et ce qui flotte dessus */
+.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=6) center/cover}
+.calque,.calque i{position:absolute;left:0;top:0;display:block;pointer-events:none}.calque{inset:0}
+.bateau{will-change:transform}.coque{width:100%;height:100%;background-repeat:no-repeat}
+.calque .vaguelette{width:44px;height:13px;border-top:3px solid #e9fffb;border-radius:50%;opacity:0;animation:vag 6s infinite}
+@keyframes vag{0%,30%{opacity:0;transform:translateX(0)}50%{opacity:.8}75%,to{opacity:0;transform:translateX(26px)}}
+.mousse{width:20px;height:15px;margin:-7px 0 0 -10px;border-radius:50%;background:#f4fffb}
+.fumee{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff}
+.goutte{width:11px;height:11px;margin:-5px 0 0 -5px;border-radius:50%;background:#eafffb}
+.boulet{width:17px;height:17px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#93a7b8 0 14%,#26394b 32%,#111f2c);box-shadow:0 0 0 2px #0d1b28}
+.paf{width:92px;height:92px;margin:-46px 0 0 -46px;background:#ff5a2a;clip-path:polygon(50% 0,60% 26%,84% 10%,78% 37%,100% 45%,79% 58%,92% 84%,64% 75%,52% 100%,41% 76%,14% 90%,23% 61%,0 50%,23% 38%,12% 12%,40% 26%)}
+.paf::after{content:"";position:absolute;inset:18px;background:#ffd93b;clip-path:inherit}
+.calque .vies{display:flex;gap:3px;z-index:960;white-space:nowrap}.calque .vies[hidden]{display:none}
+.vies b{width:20px;height:18px;background:#ff3d55;clip-path:path("M10 17.5C4 13 0 9.500 0 5.500 0 2.500 2.300 .5 5 .5c2 0 3.900 1 5 3 1.100-2 3-3 5-3 2.700 0 5 2 5 5 0 4-4 7.500-10 12z")}
+.vies .perdu{background:#0d4a63}
+
+/* l'ordinateur pendant la partie */
+#tableau{position:fixed;z-index:1500;top:22px;left:0;right:0;display:grid;justify-items:center;gap:10px;pointer-events:none}
+#titre{font-size:clamp(28px,3.6vw,52px);color:#fff;line-height:1.05;text-shadow:0 4px 0 #0c5068}
+#temps{font-size:clamp(40px,6vw,84px);line-height:1;color:#fff;text-shadow:0 5px 0 #0c5068;font-variant-numeric:tabular-nums}
+#pastilles{display:flex;gap:12px}
+.pastille{background:#fff;border-radius:99px;padding:8px 18px 8px 40px;position:relative;font-size:20px}
+.pastille::before{content:"";position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--c)}
+.pastille.ok{background:#c9f7b4}.pastille.coule{opacity:.55}
+
+/* le portable pendant la partie */
+#vue{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--c,#ffc629);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none}
+.bandeau{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;height:96px}
+.bandeau p{background:#fff;border-radius:18px;padding:10px 16px;flex:1;text-wrap:balance}
+#chrono{font-size:38px;line-height:1;background:#17324d;color:#fff;border-radius:18px;padding:10px 12px;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+#eauvue{position:relative;flex:1;touch-action:none}
+.pied{padding:14px 18px 18px;min-height:98px}
+#action{width:100%;background:#fff;border-radius:22px;font-size:25px;padding:17px;box-shadow:0 7px 0 #0003}
+#action.doux{background:#17324d;color:#fff}
+.calque .visee{height:0;border-top:5px dotted #fff;transform-origin:0 0;margin-top:-2px;z-index:95}
+.calque .visee::after{content:"";position:absolute;right:-14px;top:-17px;width:18px;height:18px;border:5px solid #fff;border-radius:50%}
+.calque .portee{border:3px dashed #ffffffb0;border-radius:50%;z-index:1}
+.perdu #consigne::after{content:" (connexion perdue)";color:#c22}
+@media(prefers-reduced-motion:reduce){.vaguelette{animation:none!important}}
+@media(orientation:landscape){#vue{flex-direction:row}.bandeau{flex-direction:column;width:200px;height:auto}.bandeau p{flex:none}.pied{width:170px;align-content:center}}
