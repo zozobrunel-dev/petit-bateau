@@ -1,114 +1,91 @@
-/* LES QUESTIONS de culture générale : [question, la bonne réponse, trois mauvaises]. L'ordre des réponses est mélangé dans le jeu. */
-const QUESTIONS=`Quelle est la capitale de l’Italie ?|Rome|Milan|Venise|Naples
-Quelle est la capitale de l’Espagne ?|Madrid|Barcelone|Séville|Lisbonne
-Quelle est la capitale de l’Allemagne ?|Berlin|Munich|Vienne|Hambourg
-Quelle est la capitale du Japon ?|Tokyo|Kyoto|Pékin|Séoul
-Quelle est la capitale du Canada ?|Ottawa|Toronto|Montréal|Vancouver
-Quelle est la capitale de l’Australie ?|Canberra|Sydney|Melbourne|Perth
-Quelle est la capitale du Portugal ?|Lisbonne|Porto|Madrid|Faro
-Quelle est la capitale de la Grèce ?|Athènes|Rome|Sparte|Istanbul
-Quel est le plus grand océan ?|Le Pacifique|L’Atlantique|L’océan Indien|L’Arctique
-Quel est le plus grand pays du monde ?|La Russie|Le Canada|La Chine|Les États-Unis
-Sur quel continent se trouve l’Égypte ?|L’Afrique|L’Asie|L’Europe|L’Amérique
-Quel fleuve traverse Paris ?|La Seine|La Loire|Le Rhône|La Garonne
-Quelle est la plus haute montagne du monde ?|L’Everest|Le mont Blanc|Le Kilimandjaro|Le K2
-Quelle est la plus haute montagne de France ?|Le mont Blanc|Le Ventoux|Le Vignemale|Le puy de Dôme
-Dans quel pays se trouve la tour de Pise ?|L’Italie|La France|L’Espagne|La Grèce
-Dans quelle ville se trouve Big Ben ?|Londres|Paris|New York|Dublin
-Dans quelle ville se trouve la statue de la Liberté ?|New York|Los Angeles|Miami|Chicago
-Dans quel pays se trouve le Machu Picchu ?|Le Pérou|Le Mexique|Le Brésil|Le Chili
-Dans quel pays se trouve le Taj Mahal ?|L’Inde|La Chine|La Turquie|L’Égypte
-Quel pays a la forme d’une botte ?|L’Italie|La Grèce|Le Portugal|La Norvège
-Quel est le plus grand désert chaud du monde ?|Le Sahara|Le Gobi|Le Kalahari|L’Atacama
-Quelle langue parle-t-on au Brésil ?|Le portugais|L’espagnol|Le brésilien|Le français
-Quelle est la monnaie du Japon ?|Le yen|Le yuan|Le dollar|Le won
-Quelle mer borde Marseille ?|La Méditerranée|La Manche|La mer du Nord|L’Atlantique
-De quelle couleur est la feuille du drapeau canadien ?|Rouge|Verte|Orange|Bleue
-Quelle est la planète la plus proche du Soleil ?|Mercure|Vénus|Mars|La Terre
-Quelle est la plus grande planète du système solaire ?|Jupiter|Saturne|Neptune|Mars
-Quelle planète est surnommée la planète rouge ?|Mars|Vénus|Jupiter|Uranus
-Combien de planètes compte le système solaire ?|8|7|9|10
-Qui a marché le premier sur la Lune ?|Neil Armstrong|Youri Gagarine|Thomas Pesquet|Buzz Aldrin
-En quelle année l’homme a-t-il marché sur la Lune ?|1969|1959|1979|1989
-Le Soleil est…|une étoile|une planète|une comète|une lune
-Combien de temps la Terre met-elle pour tourner autour du Soleil ?|1 an|1 mois|1 jour|10 ans
-Quelle est la formule de l’eau ?|H2O|CO2|O2|NaCl
-À quelle température l’eau bout-elle, au niveau de la mer ?|100 °C|50 °C|80 °C|150 °C
-Quel gaz respirons-nous pour vivre ?|L’oxygène|L’hélium|Le méthane|L’hydrogène
-Quel est l’organe qui pompe le sang ?|Le cœur|Le foie|Les poumons|L’estomac
-Combien de dents a un adulte, dents de sagesse comprises ?|32|28|24|36
-Quel est l’os le plus long du corps ?|Le fémur|Le tibia|L’humérus|Le radius
-Combien de couleurs compte-t-on dans l’arc-en-ciel ?|7|5|6|9
-Quelles couleurs mélanger pour faire du vert ?|Bleu et jaune|Rouge et bleu|Rouge et jaune|Bleu et blanc
-Quelles couleurs mélanger pour faire de l’orange ?|Rouge et jaune|Rouge et bleu|Jaune et vert|Bleu et rose
-Quel est le plus grand animal du monde ?|La baleine bleue|L’éléphant|La girafe|Le requin-baleine
-Quel est l’animal terrestre le plus rapide ?|Le guépard|Le lion|Le cheval|L’antilope
-Combien de pattes a une araignée ?|8|6|10|12
-Combien de pattes a un insecte ?|6|8|4|10
-Combien de bras a une pieuvre ?|8|6|10|12
-Combien de cœurs a une pieuvre ?|3|1|2|8
-Quel oiseau ne peut pas voler ?|L’autruche|Le canard|La mouette|Le hibou
-Comment s’appelle le petit du cheval ?|Le poulain|Le veau|L’agneau|Le faon
-Comment s’appelle la femelle du sanglier ?|La laie|La truie|La biche|La hase
-Comment s’appelle le petit de la vache ?|Le veau|Le poulain|Le chevreau|Le marcassin
-Le dauphin est…|un mammifère|un poisson|un reptile|un amphibien
-Que mange le panda géant ?|Du bambou|Du poisson|Des fourmis|Du miel
-Quel animal fait du miel ?|L’abeille|La guêpe|Le bourdon|L’ours
-Que devient un têtard ?|Une grenouille|Un poisson|Un lézard|Une salamandre géante
-Quel animal change de couleur pour se fondre dans le décor ?|Le caméléon|Le hérisson|Le koala|Le crocodile
-Sur quel continent vivent les kangourous sauvages ?|L’Océanie|L’Afrique|L’Asie|L’Amérique
-Où vivent les ours polaires ?|En Arctique|En Antarctique|En Australie|En Patagonie
-Comment s’appelle la maison de l’escargot ?|La coquille|La carapace|Le terrier|La ruche
-Avec quoi fait-on le chocolat ?|Des fèves de cacao|Des grains de café|Des noisettes|De la vanille
-Avec quoi fait-on les frites ?|Des pommes de terre|Des carottes|Du maïs|Des navets
-De quel pays vient la pizza ?|L’Italie|La France|Les États-Unis|L’Espagne
-De quel pays viennent les sushis ?|Le Japon|La Chine|La Thaïlande|Le Vietnam
-De quel fruit vient le pruneau ?|La prune|Le raisin|L’abricot|La figue
-Quel est l’ingrédient principal du guacamole ?|L’avocat|Le concombre|Le petit pois|Le kiwi
-Avec quoi fait-on la farine de la baguette ?|Du blé|Du riz|Du maïs|Des pommes de terre
-Qui a peint la Joconde ?|Léonard de Vinci|Picasso|Van Gogh|Monet
-Où peut-on voir la Joconde ?|Au Louvre|Au musée d’Orsay|À Versailles|À Rome
-Qui a peint La Nuit étoilée ?|Van Gogh|Picasso|Monet|Dalí
-Qui a écrit Les Misérables ?|Victor Hugo|Molière|Jules Verne|Émile Zola
-Qui a écrit Le Petit Prince ?|Saint-Exupéry|Victor Hugo|La Fontaine|Jules Verne
-Qui a écrit Vingt mille lieues sous les mers ?|Jules Verne|Victor Hugo|Alexandre Dumas|Molière
-Qui a écrit Le Corbeau et le Renard en français ?|La Fontaine|Molière|Perrault|Racine
-Quel est le meilleur ami d’Astérix ?|Obélix|Idéfix|Panoramix|Assurancetourix
-Comment s’appelle le chien de Tintin ?|Milou|Idéfix|Rantanplan|Médor
-Qui a créé Harry Potter ?|J. K. Rowling|Tolkien|Roald Dahl|Agatha Christie
-Comment s’appelle le frère de Mario ?|Luigi|Wario|Yoshi|Toad
-Quel Pokémon est jaune et lance des éclairs ?|Pikachu|Salamèche|Carapuce|Bulbizarre
-Comment s’appelle le bonhomme de neige de La Reine des neiges ?|Olaf|Sven|Kristoff|Marcel
-Quel poisson-clown se perd dans un film de Pixar ?|Nemo|Dory|Marin|Polochon
-Qui était le premier empereur des Français ?|Napoléon Ier|Louis XIV|Charlemagne|Jules César
-Quel roi était surnommé le Roi-Soleil ?|Louis XIV|Louis XVI|François Ier|Henri IV
-En quelle année a commencé la Révolution française ?|1789|1515|1815|1914
-Que fête-t-on en France le 14 juillet ?|La fête nationale|La victoire de 1945|Le Nouvel An|La musique
-Quel président a une avenue et un aéroport à son nom à Paris ?|Charles de Gaulle|Jacques Chirac|François Mitterrand|Georges Pompidou
-Qui a construit les pyramides de Gizeh ?|Les Égyptiens|Les Romains|Les Grecs|Les Vikings
-Dans quel pays vivaient les samouraïs ?|Le Japon|La Chine|La Corée|L’Inde
-En quelle année Christophe Colomb a-t-il atteint l’Amérique ?|1492|1392|1592|1789
-Quel paquebot célèbre a heurté un iceberg en 1912 ?|Le Titanic|Le France|Le Normandie|Le Queen Mary
-Combien de joueurs une équipe de foot a-t-elle sur le terrain ?|11|10|9|12
-Combien d’anneaux a le drapeau olympique ?|5|4|6|7
-Tous les combien ont lieu les Jeux olympiques d’été ?|4 ans|2 ans|3 ans|5 ans
-Dans quel sport fait-on un smash et un revers ?|Le tennis|Le foot|Le rugby|La natation
-Quel est le maillot du premier au Tour de France ?|Le jaune|Le vert|Le blanc|Le rouge
-Quelle ville a accueilli les Jeux olympiques d’été de 2024 ?|Paris|Tokyo|Londres|Rio
-Combien de cases a un échiquier ?|64|49|81|100
-Combien de cordes a une guitare classique ?|6|4|5|8
-Quel instrument a des touches noires et blanches ?|Le piano|Le violon|La flûte|La batterie
-Combien de jours y a-t-il dans une année bissextile ?|366|365|364|367
-Combien de minutes y a-t-il dans deux heures ?|120|100|90|200
-Combien font 7 × 8 ?|56|54|48|64
-Combien de côtés a un hexagone ?|6|5|7|8
-Combien de zéros y a-t-il dans un million ?|6|5|7|9
-Quel mois vient juste après juillet ?|Août|Juin|Septembre|Octobre
-Quel mois a 28 ou 29 jours ?|Février|Janvier|Avril|Novembre
-À gauche d’un bateau, quand on regarde vers l’avant, c’est…|bâbord|tribord|la poupe|la proue
-Comment s’appelle l’avant d’un bateau ?|La proue|La poupe|La quille|Le mât
-Quel instrument indique le nord ?|La boussole|Le baromètre|Le thermomètre|Le télescope
-Quel drapeau hissaient les pirates ?|Le Jolly Roger|L’Union Jack|Le drapeau blanc|Le drapeau à damier`.split('\n').map(l=>l.split('|'));
+/* LES QUESTIONS de culture générale, rigolotes mais vraies : [question, la bonne réponse, trois mauvaises]. L'ordre des réponses est mélangé dans le jeu. */
+const QUESTIONS=`Quel animal fait des crottes en forme de cube ?|Le wombat|Le koala|Le paresseux|Le hérisson
+Où sont les oreilles du grillon ?|Sur ses pattes|Sur sa tête|Sous ses ailes|Il n’en a pas
+Avec quoi un papillon goûte-t-il une fleur ?|Ses pattes|Ses ailes|Ses yeux|Son derrière
+Pourquoi le flamant rose est-il rose ?|À cause de ce qu’il mange|À cause du soleil|Il est tout le temps gêné|Il se maquille
+Comment le flamant rose dort-il souvent ?|Sur une patte|Sur le dos|La tête en bas|En nageant
+De quelle couleur est la peau de l’ours polaire, sous ses poils ?|Noire|Blanche|Rose|Bleue
+Comment l’hippopotame fait-il caca ?|En l’éparpillant avec sa queue|Dans un trou bien propre|Seulement la nuit de Noël|En nageant sur le dos
+Que font parfois les loutres de mer quand elles dorment ?|Elles se tiennent la patte|Elles ronflent en chœur|Elles sucent leur pouce|Elles se mettent en pyjama
+Quel cadeau le manchot offre-t-il à sa chérie ?|Un caillou|Un poisson pané|Une plume|Un glaçon
+Que recrache le hibou après son repas ?|Une boule de poils et d’os|Un noyau|Une bulle|Du ketchup
+Qui porte les bébés chez les hippocampes ?|Le papa|La maman|La mamie|Le facteur
+Quel animal minuscule a survécu dans l’espace ?|Le tardigrade|La fourmi|Le hamster|La coccinelle
+Combien de temps un cafard peut-il vivre sans sa tête ?|Plusieurs jours|Deux secondes|Dix ans|Une heure pile
+Quel animal dort environ 20 heures par jour ?|Le koala|Le cheval|La girafe|La fourmi
+Quel mammifère pond des œufs ?|L’ornithorynque|Le lapin de Pâques|Le dauphin|La chauve-souris
+Combien de dents un escargot peut-il avoir ?|Des milliers|Zéro|Deux|Trente-deux
+Quel animal a une étoile au bout du nez ?|Une taupe|Un renne|Un cochon|Un phoque
+Quel animal tombe tout raide quand il a peur ?|Une race de chèvre|Le lion|Le pigeon|La baleine
+Quel poisson communiquerait en pétant ?|Le hareng|Le thon|Le requin|Le poisson rouge
+Quel poisson fait caca du sable blanc ?|Le poisson-perroquet|Le poisson-clown|La sardine|Le saumon
+Avec le caca de quel animal fabrique-t-on du papier ?|L’éléphant|Le hamster|La mouche|Le serpent
+Pourquoi le paresseux descend-il de son arbre une fois par semaine ?|Pour faire caca|Pour faire son jogging|Pour acheter du pain|Pour danser
+Que mange le lapin, et c’est normal ?|Certaines de ses crottes|Ses oreilles|Des cailloux|Ses chaussettes
+Que peut faire une grenouille quand elle vomit ?|Sortir son estomac|Changer de tête|Exploser|Chanter
+Combien de compartiments a l’estomac d’une vache ?|4|1|2|12
+La langue d’une baleine bleue est à peu près aussi lourde qu’…|un éléphant|un chat|une baguette|un vélo
+Quel goût le chat ne sent-il presque pas ?|Le sucré|Le salé|L’amer|Le poisson
+Quel animal a des empreintes digitales presque comme les nôtres ?|Le koala|Le poulpe|Le canard|Le lézard
+Quelle odeur de ton corps plaît beaucoup aux moustiques ?|Celle des pieds|Celle des oreilles|Celle des cheveux|Celle des coudes
+Qu’est-ce qui énerve vraiment le taureau ?|Le mouvement de la cape|La couleur rouge|La musique|Le chapeau
+Le poisson rouge se souvient des choses pendant…|des mois|3 secondes|1 minute|toute la vie de sa mamie
+L’autruche met-elle la tête dans le sable quand elle a peur ?|Non, c’est une légende|Oui, toujours|Oui, le mardi|Seulement à la plage
+Comment surnomme-t-on le bébé hérisson ?|Le choupisson|Le piquounet|Le brossinet|Le cactusson
+Quel est le cri du dindon ?|Il glougloute|Il miaule|Il klaxonne|Il hennit
+Quel est le cri du chameau ?|Il blatère|Il bêle|Il ronronne|Il rappe
+Quel est le cri du crapaud ?|Il coasse|Il croasse|Il aboie|Il pouète
+Quel est le cri de la cigogne ?|Elle claquette|Elle rugit|Elle beugle|Elle tousse
+Quel animal a les plus grands yeux du monde ?|Le calmar géant|L’éléphant|Le hibou|La vache
+Environ combien de fois par jour un humain pète-t-il ?|14 fois|1 fois|100 fois|Jamais, c’est le chien
+Quel est le mot savant pour un pet ?|Une flatulence|Une pétarade|Un proutium|Une turbulence
+Quel est le mot savant pour un rot ?|Une éructation|Une rotation|Un burpisme|Une digestion
+Comment s’appelle le gargouillis du ventre ?|Un borborygme|Un gloubiglou|Un ventriloque|Un tambourin
+Comment s’appelle le fait de manger ses crottes de nez ?|La mucophagie|La nasologie|Le crottisme|La gourmandise
+Comment s’appelle la peur des clowns ?|La coulrophobie|La clownite|La pitrophobie|La cirquose
+Quelle peur s’appelle l’hippopotomonstrosesquippedaliophobie ?|La peur des mots trop longs|La peur des hippopotames|La peur des monstres|La peur des piqûres
+Quel légume peut rendre ton pipi rose ?|La betterave|Le poireau|La courgette|Le radis
+Quel légume donne une drôle d’odeur au pipi ?|L’asperge|La carotte|La salade|La pomme de terre
+Quel fruit pue tellement qu’il est interdit dans des hôtels ?|Le durian|La mangue|Le litchi|L’ananas
+Quel aliment est célèbre pour faire péter ?|Les haricots|Le riz|Les bonbons|Les glaçons
+Pour un botaniste, la banane est…|une baie|un légume|une racine|un téléphone
+Un café très cher est fait avec des grains ramassés dans…|des crottes de civette|des nids d’aigle|des chaussettes|des volcans
+Que contient un fromage sarde, le casu marzu ?|Des asticots vivants|Du chocolat|Des paillettes|Des dents de lait
+Le miel, c’est du nectar que les abeilles ont…|régurgité|congelé|acheté|tricoté
+Combien de salive fabriques-tu par jour, environ ?|1 litre|1 goutte|50 litres|1 baignoire
+Où se trouve le plus petit os du corps ?|Dans l’oreille|Dans le nez|Dans l’orteil|Dans la langue
+Si tu avales un chewing-gum, que se passe-t-il ?|Il ressort en quelques jours|Il reste 7 ans|Tu fais des bulles|Il colle ton ventre
+Avec quoi les Romains lavaient-ils leur linge ?|Du vieux pipi|Du soda|Du lait de chèvre|De la mayonnaise
+Sur quoi Louis XIV recevait-il parfois ses visiteurs ?|Sa chaise percée, ses toilettes|Un poney|Un trampoline|Une balançoire
+Contre qui l’armée australienne a-t-elle perdu une « guerre » en 1932 ?|Des émeus|Des kangourous|Des koalas|Des pingouins
+Selon la légende, qui l’empereur Caligula voulait-il nommer consul ?|Son cheval|Son chat|Sa grand-mère|Son poisson rouge
+Selon une anecdote, quels animaux ont attaqué Napoléon à la chasse ?|Des lapins|Des loups|Des canards|Des hérissons
+Qui a volé en montgolfière en 1783, avant les humains ?|Un mouton, un canard et un coq|Trois petits cochons|Un chat botté|Le roi et la reine
+Quelle nourriture un astronaute a-t-il cachée dans sa poche en 1965 ?|Un sandwich|Une pizza|Un camembert|Une raclette
+Que devient le pipi dans la Station spatiale internationale ?|De l’eau potable|Des étoiles filantes|Du carburant|Des glaçons à vendre
+Comment marchent les toilettes dans l’espace ?|Elles aspirent|Elles soufflent|Elles tournent|On se retient six mois
+Quelle planète sent l’œuf pourri ?|Uranus|Mars|La Terre après la cantine|Mercure
+Quelle planète flotterait dans une baignoire géante ?|Saturne|La Terre|Mars|Mercure
+Sur quelle planète un jour dure-t-il plus longtemps qu’une année ?|Vénus|Jupiter|Mars|Neptune
+Que fait la tour Eiffel quand il fait très chaud ?|Elle grandit un peu|Elle transpire|Elle fond|Elle penche vers la plage
+Quel pays a bien plus de moutons que d’habitants ?|La Nouvelle-Zélande|La France|Le Japon|Monaco
+Lequel est un vrai village français ?|Montcuq|Trouducville|Patapouf-les-Bains|Prout-sur-Mer
+Quel est le nom d’un vrai village de la Somme ?|Y|Zut|Ouf|Aïe
+Après quoi court-on dans une célèbre course anglaise, sur une colline ?|Un fromage|Un cochon|Une saucisse|Une perruque
+Que se lance-t-on à la fête espagnole de la Tomatina ?|Des tomates|Des tartes|Des oreillers|Des chaussettes
+Quel championnat du monde a lieu en Finlande ?|Le porter d’épouse|Le lancer de mamie|Le pet le plus long|La sieste sur rennes
+Quel sport existe vraiment ?|Le hockey sous l’eau|Le tennis sur vache|Le foot en pantoufles de verre|Le ski sur purée
+Que mélange le chessboxing ?|Les échecs et la boxe|La danse et le judo|Le poker et le ski|La cuisine et le rugby
+Quelle épreuve a vraiment été olympique, jusqu’en 1920 ?|Le tir à la corde|La marelle|Le cache-cache|La bataille de polochons
+Quel métier existe vraiment ?|Goûteur de croquettes|Coiffeur de poissons|Dresseur de cailloux|Chatouilleur de girafes
+Que récompense le prix Ig Nobel ?|Des recherches qui font rire|Les plus gros mangeurs|Les plus belles moustaches|Les pires blagues
+Quel est l’animal national de l’Écosse ?|La licorne|Le mouton|Le monstre du loch Ness|Le renard
+Que porte La Vache qui rit en boucles d’oreilles ?|Des boîtes de fromage|Des cloches|Des marguerites|Des donuts
+Combien de doigts Homer Simpson a-t-il à chaque main ?|4|5|3|6
+Dans quoi Obélix est-il tombé quand il était petit ?|La potion magique|La soupe aux choux|Un volcan|La piscine
+Qui habite dans un ananas sous la mer ?|Bob l’éponge|Nemo|La Petite Sirène|Aquaman
+Pour quel fruit les Minions deviennent-ils fous ?|La banane|La pastèque|La cerise|Le citron
+Que mange Popeye pour devenir super fort ?|Des épinards|Des nouilles|Des burgers|Des œufs durs`.split('\n').map(l=>l.split('|'));
 /* une question pas encore vue sur cet ordinateur : {t, a (4 réponses mélangées), b (le numéro de la bonne)} */
-function piocheQuestion(){let vues=[];try{vues=JSON.parse(localStorage.getItem('questions'))||[]}catch{}let l=QUESTIONS.map((_,i)=>i).filter(i=>!vues.includes(i));if(!l.length){l=QUESTIONS.map((_,i)=>i);vues=[]}
-  const i=l[Math.random()*l.length|0],[t,...r]=QUESTIONS[i];try{localStorage.setItem('questions',JSON.stringify([...vues,i]))}catch{}const a=r.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);return{t,a,b:a.indexOf(r[0])}}
+function piocheQuestion(){let vues=[];try{vues=JSON.parse(localStorage.getItem('questions2'))||[]}catch{}let l=QUESTIONS.map((_,i)=>i).filter(i=>!vues.includes(i));if(!l.length){l=QUESTIONS.map((_,i)=>i);vues=[]}
+  const i=l[Math.random()*l.length|0],[t,...r]=QUESTIONS[i];try{localStorage.setItem('questions2',JSON.stringify([...vues,i]))}catch{}const a=r.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);return{t,a,b:a.indexOf(r[0])}}

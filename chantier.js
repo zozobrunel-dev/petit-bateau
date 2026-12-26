@@ -14,7 +14,7 @@ const cleLook=l=>{let h=7;for(const c of l.d)h=(h*31+c.charCodeAt(0))|0;return`$
 function traceEmbleme(g,d,n){const e=n/64;g.fillStyle='#fff';g.fillRect(0,0,n,n);g.lineCap=g.lineJoin='round';for(const s of d.split('.')){if(s.length<4)continue;g.strokeStyle=FEUTRES[s[0]];g.lineWidth=TAILLES[s[1]]*e;const p=[];for(let i=2;i+1<s.length;i+=2)p.push([(LETTRES.indexOf(s[i])+.5)*e,(LETTRES.indexOf(s[i+1])+.5)*e]);
   g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);g.lineTo(p[p.length-1][0]+.01,p[p.length-1][1]);g.stroke()}}
 const toile=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, lisible=c=>c.getContext('2d',{willReadFrequently:true});
-const images=new Map(), image=n=>{let i=images.get(n);if(!i){const e=new Image();i={e,ok:false,q:new Promise(r=>{e.onload=()=>(e.decode?e.decode():Promise.resolve()).catch(()=>{}).then(()=>{i.ok=true;r()})})};e.src=n+'?v=10';images.set(n,i)}return i};
+const images=new Map(), image=n=>{let i=images.get(n);if(!i){const e=new Image();i={e,ok:false,q:new Promise(r=>{e.onload=()=>(e.decode?e.decode():Promise.resolve()).catch(()=>{}).then(()=>{i.ok=true;r()})})};e.src=n+'?v=11';images.set(n,i)}return i};
 /* certains navigateurs très protégés faussent la lecture des images : dans ce cas on garde le bateau blanc */
 const FIABLE=(()=>{try{const g=lisible(toile(2));g.fillStyle='rgb(100,50,200)';g.fillRect(0,0,2,2);const d=g.getImageData(0,0,2,2).data;return[100,50,200].every((v,i)=>Math.abs(d[i]-v)<9&&Math.abs(d[i+12]-v)<9)}catch{return false}})();
 const brouillon=lisible(toile(CASE));

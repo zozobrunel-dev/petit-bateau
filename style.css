@@ -31,7 +31,7 @@ button{font:inherit;color:#17324d;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 
 /* l'eau et ce qui flotte dessus */
-.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=10) center/cover}
+.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=11) center/cover}
 .calque,.calque i{position:absolute;left:0;top:0;display:block;pointer-events:none}.calque{inset:0}
 .bateau{will-change:transform}.coque{display:block;width:100%;height:100%}
 .calque .vaguelette{width:44px;height:13px;border-top:3px solid #e9fffb;border-radius:50%;opacity:0;animation:vag 6s infinite}
@@ -128,4 +128,26 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 #choixT button{background:#fff;color:#17324d;opacity:1;border-radius:20px;font-size:20px;line-height:1.1;padding:8px 12px;box-shadow:0 5px 0 #17324d38}
 #choixT .prise{background:#ffc629}#choixT .fausse{background:#ff7a68}#choixT .pale{opacity:.45}
 #pouvoir{position:absolute;z-index:1300;top:78px;left:50%;transform:translateX(-50%);background:#ffc629;border-radius:99px;padding:6px 16px;font-size:16px;white-space:nowrap}
-#tel[data-ph=quiz] #socle{visibility:hidden}
+#tel[data-ph=quiz] #socle,#tel[data-ph=des] #socle{visibility:hidden}
+
+/* les dés */
+.de{--d:110px;width:var(--d);height:var(--d);perspective:700px;position:relative}
+.de::after{content:"";position:absolute;left:8%;right:8%;bottom:-16%;height:18%;border-radius:50%;background:#063a5659}
+.saut,.cube{width:100%;height:100%;transform-style:preserve-3d;position:relative;z-index:1}
+.cube>div{position:absolute;inset:0;background:var(--k);border-radius:16%;box-shadow:inset 0 0 0 calc(var(--d)*.035) #17324d,inset 0 0 calc(var(--d)*.2) #ffffff59;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;backface-visibility:hidden}
+.cube b{margin:12%;border-radius:50%}.cube .p{background:var(--pt)}
+#des{position:fixed;z-index:1400;left:0;right:0;top:57%;transform:translateY(-50%);display:flex;justify-content:center;gap:clamp(24px,5vw,80px);pointer-events:none}
+.joueur{display:grid;justify-items:center;gap:36px;transition:opacity .3s,transform .3s}.joueur .de{--d:clamp(90px,10vw,150px)}
+.joueur span{background:#fff;border-radius:99px;padding:8px 18px 8px 50px;position:relative;white-space:nowrap}.joueur span canvas{position:absolute;left:-4px;top:50%;width:62px;height:62px;margin-top:-34px}
+.joueur.hors{opacity:.4;transform:scale(.85)}.joueur.elu{transform:scale(1.25)}.joueur.elu span{background:#ffc629}
+#monDe{position:absolute;inset:0;z-index:1250;background:#1fa6c0;display:grid;place-items:center;padding-top:40px}#monDe .de{--d:150px}
+/* choisir boulet ou torpille */
+#mode{position:absolute;z-index:1300;right:calc(max(26px,env(safe-area-inset-right),env(safe-area-inset-bottom)) + 132px);bottom:32px;display:flex;background:#17324d;border-radius:99px;padding:5px}
+#mode button{background:none;color:#fff;border-radius:99px;font-size:17px;padding:11px 18px}#mode button[aria-pressed=true]{background:#ffc629;color:#17324d}
+.calque .zone{border:4px dashed #fff;border-radius:50%;background:#ffffff4d;z-index:95}
+.torpille{width:44px;height:15px;margin:-7px 0 0 -22px;border-radius:7px 14px 14px 7px;background:linear-gradient(90deg,#33475c 0 20%,var(--k) 20% 72%,#fff 72% 80%,var(--k) 80%);box-shadow:0 0 0 2px #17324d}
+.torpille::before{content:"";position:absolute;left:-7px;top:-5px;width:9px;height:25px;border-radius:3px;background:#ffc629;box-shadow:0 0 0 2px #17324d}
+.geyser{width:60px;height:120px;margin:-120px 0 0 -30px;transform-origin:50% 100%;clip-path:polygon(50% 0,60% 14%,72% 4%,76% 22%,94% 16%,84% 36%,98% 44%,76% 56%,68% 78%,84% 100%,16% 100%,32% 78%,24% 56%,2% 44%,16% 36%,6% 16%,24% 22%,28% 4%,40% 14%);background:radial-gradient(ellipse at 50% 55%,#fff 38%,#d8fbff 58%,var(--k) 92%)}
+/* une couleur déjà prise */
+.rond.pris{opacity:.45;background-image:linear-gradient(45deg,#0000 44%,#17324d 44% 56%,#0000 56%)!important;cursor:default}
+#avis{color:#17324d;background:#ffc629;border-radius:99px;padding:6px 16px;text-align:center;align-self:center;position:absolute;z-index:2;top:12px}

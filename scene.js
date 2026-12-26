@@ -45,6 +45,12 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
   function bombe(b,k){const D=REGLES.CHUTE,f=b.R*s/22;peins(jetable('ombre',[{transform:place(b.x,b.z)+'scale(.2)',opacity:.2},{transform:place(b.x,b.z)+`scale(${f})`,opacity:.75}],{duration:D,z:92}),k);
     jetable('bombe',[{transform:place(b.x,b.z,7)+`rotate(-30deg) scale(${s/42})`,easing:'ease-in'},{transform:place(b.x,b.z,.3)+`rotate(20deg) scale(${s/42*(b.R>REGLES.BOMBE?1.5:1)})`}],{duration:D,z:945});Son.chute();
     const g=jeton;setTimeout(()=>{if(g!==jeton)return;boum(b.x,b.z,k,b.R-.4);onde(b.x,b.z,'#fff',b.R*1.2,700);b.touches.length||gerbe(b.x,b.z,k,.3)},D);return D}
+  /* la torpille : elle plonge sous l'eau, passe sous les bateaux, et une gerbe géante jaillit là où elle remonte. t = une zone de calculeTorpilles */
+  function torpille(b,t,k){const dx=t.x-b.x,dz=t.z-b.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,D=t.D,q=Math.atan2(uz*PENTE,ux),x0=b.x+ux*.8,z0=b.z+uz*.8,g=jeton,p=(u,y,f)=>place(x0+(t.x-x0)*u,z0+(t.z-z0)*u,y)+`rotate(${q}rad) scale(${f*s/40})`;
+    if(!t.suite){gerbe(x0,z0,k,.05);peins(jetable('torpille',[{transform:p(0,.35,1.05),opacity:1,easing:'ease-out'},{transform:p(.12,-.1,1),opacity:.95,offset:.14},{transform:p(.45,-1.1,.6),opacity:.3,offset:.5},{transform:p(.8,-.7,.75),opacity:.45,offset:.82},{transform:p(1,0,1.1),opacity:1}],{duration:D,z:94}),k);
+      const n=Math.min(20,Math.round(L*1.7));for(let i=0;i<n;i++){const u=(i+.5)/n;jetable('bulle',[{transform:p(u,-.5,.2),opacity:0},{transform:p(u,-.2,.55),opacity:.85,offset:.3},{transform:p(u,.1,.75),opacity:0}],{duration:800,delay:D*u,z:93})}}
+    peins(jetable('ombre',[{transform:place(t.x,t.z)+'scale(.1)',opacity:0},{transform:place(t.x,t.z)+`scale(${t.R*s/22})`,opacity:.6}],{duration:D*.4,delay:D*.6,z:92}),k);
+    setTimeout(()=>{if(g!==jeton)return;Son.geyser();const G=place(t.x,t.z);peins(jetable('geyser',[{transform:G+'scale(.3,0)',opacity:1},{transform:G+`scale(${t.R*s/34},${s/34*1.25})`,opacity:1,offset:.3,easing:'ease-in'},{transform:G+`scale(${t.R*s/26},${s/34*.1})`,opacity:.3}],{duration:850,z:947}),k);boum(t.x,t.z,k,t.R*.55);onde(t.x,t.z,'#fff',t.R*1.7,800);onde(t.x,t.z,k,t.R*1.2,600);gerbe(t.x,t.z,k,.55)},D);return D}
   /* un bateau coule : trois explosions, un éclair, des planches qui volent, le bateau saute, bascule, s'enfonce dans les bulles, puis son fantôme apparaît */
   function coule(j,k){const b=flotte.get(j.c),g=jeton,x=j.x,z=j.z,im=b.e.firstChild,c=coeurs.get(j.c);if(c)c.hidden=true;const plus=(f,t)=>setTimeout(()=>g===jeton&&f(),t);Son.explosion();
     jetable('eclair',[{transform:place(x,z,.4)+'scale(.2)',opacity:1},{transform:place(x,z,.4)+`scale(${s/9})`,opacity:.9,offset:.4},{transform:place(x,z,.4)+`scale(${s/7})`,opacity:0}],{duration:380,z:953});
@@ -69,16 +75,17 @@ function creeScene(boite,{petit=false,haut=0,bas=0}={}){
         if(r.q>1){r.q=0;sillage(r.b);if(u>.5)mousse(x-(x-r.x)*3,z-(z-r.z)*3,0,0,.3,800)}r.x=x;r.z=z;r.a=a}
       if(u<1)requestAnimationFrame(image);else for(const j of l)rond(j.x,j.z,8,1.3)})()}
   /* la révélation : 3, 2, 1, tout le monde navigue vers sa cachette en même temps, puis les canons tirent.
-     l = bateaux {c,x,z,a,v,p (pouvoir),fan (fantôme),look,dep (d'où il part)}, tirs = calculeTirs, bombes = calculeBombes.
+     l = bateaux {c,x,z,a,v,p (pouvoir),fan (fantôme),look,dep (d'où il part)}, tirs = calculeTirs, bombes = calculeBombes, torps = calculeTorpilles.
      On perd au plus une vie par tour. touche(c) est appelé au premier impact sur un bateau. Rend la durée totale en ms */
-  function revele(l,tirs,bombes,touche=()=>{}){installe(l.map(j=>({...j,...j.dep})));const coups=new Set(),C=REGLES.COMPTE,g=jeton,plus=(f,t)=>setTimeout(()=>g===jeton&&f(),t), teinte=c=>COULEURS[l.find(j=>j.c===c).look.t][0];
+  function revele(l,tirs,bombes,torps,touche=()=>{}){installe(l.map(j=>({...j,...j.dep})));const coups=new Set(),C=REGLES.COMPTE,g=jeton,plus=(f,t)=>setTimeout(()=>g===jeton&&f(),t), teinte=c=>COULEURS[l.find(j=>j.c===c).look.t][0];
     [3,2,1].forEach((n,i)=>plus(()=>{Son.compte(n);const p=`translate(${W/2}px,${H/2}px) translate(-50%,-50%) `;jetable('compte',[{transform:p+'scale(.3)',opacity:0},{transform:p+'scale(1.12)',opacity:1,offset:.25},{transform:p+'scale(1)',opacity:1,offset:.75},{transform:p+'scale(.8)',opacity:0}],{duration:C,z:980}).textContent=n},i*C));
     plus(()=>{Son.depart();Son.navigue();navigue(l,REGLES.TRAJET)},3*C);
     const impact=c=>{const o=l.find(j=>j.c===c),b=flotte.get(c);Son.touche();if(!coups.has(c)){coups.add(c);touche(c);vies(c,o.v-1,true)}anime(b.e.firstChild,[0,-9,8,-6,4,0].map(a=>({transform:`rotate(${a}deg)`})),{duration:520,fill:'none'})};
     plus(()=>{if(tirs.length)Son.canon();for(const t of tirs){const j=l.find(k=>k.c===t.c),b=flotte.get(t.c),k=teinte(t.c),D=boulet(j,t,k),[X,Z]=t.pts[t.pts.length-1];anime(b.e.firstChild,[{transform:'none'},{transform:`translate(${-Math.sin(j.a)*.17*s}px,${-Math.cos(j.a)*.13*s}px)`,offset:.2},{transform:'none'}],{duration:320,fill:'none'});
       plus(()=>{const o=l.find(k=>k.c===t.cible);if(!o){gerbe(X,Z,k,t.G);Son.plouf();return}boum((X+o.x)/2,(Z+o.z)/2,k,t.G);impact(o.c)},D)}
+      if(torps.length)Son.torpille();for(const t of torps){const D=torpille(l.find(j=>j.c===t.c),t,teinte(t.c));plus(()=>t.touches.forEach(impact),D)}
       for(const b of bombes){const D=bombe(b,teinte(b.c));plus(()=>{b.touches.length?b.touches.forEach(impact):Son.plouf()},D)}},REGLES.TIR);
-    const vol=Math.max(300,...tirs.map(t=>t.L/REGLES.VITESSE*1000),...bombes.map(()=>REGLES.CHUTE)),perdu=new Set([...tirs.map(t=>t.cible),...bombes.flatMap(b=>b.touches)]),morts=l.filter(j=>!j.fan&&perdu.has(j.c)&&j.v<=1);
+    const vol=Math.max(300,...tirs.map(t=>t.L/REGLES.VITESSE*1000),...bombes.map(()=>REGLES.CHUTE),...torps.map(t=>t.D)),perdu=new Set([...tirs.map(t=>t.cible),...[...bombes,...torps].flatMap(b=>b.touches)]),morts=l.filter(j=>!j.fan&&perdu.has(j.c)&&j.v<=1);
     plus(()=>morts.forEach((j,i)=>plus(()=>coule(j,teinte(j.c)),i*350)),REGLES.TIR+vol+650);return REGLES.TIR+vol+(morts.length?4300+morts.length*350:1500)}
   /* la ligne du duel, au milieu ; cote : le côté interdit à griser sur le portable */
   let ligne=null,gris=null;function duel(oui,cote=0){ligne?.remove();gris?.remove();ligne=gris=null;if(!oui)return;ligne=el('ligne');if(cote){gris=el('interdit');gris.style.left=cote<0?ox+'px':0;gris.style.width=cote<0?W-ox+'px':ox+'px';gris.style.height=H+'px'}ligne.style.left=ox-8+'px';ligne.style.height=H+'px'}
