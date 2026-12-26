@@ -6,7 +6,7 @@ code?manette():ecran();
 function manette(){
   $('telecommande').hidden=false;
   const socle=$('socle'),manche=$('manche');let doigt=null;
-  const dit=ouvreManette(code,(e,c)=>{$('led').classList.toggle('ok',e==='ok');$('etat').textContent={ok:'Connecté',plein:'Il y a déjà 8 bateaux',cherche:'Je cherche le bateau'}[e];if(e==='ok'&&COULEURS[c])$('telecommande').style.setProperty('--c',COULEURS[c][0])});
+  const dit=ouvreManette(code,(e,c)=>{$('led').classList.toggle('ok',e==='ok');$('etat').textContent={ok:'Connecté',plein:'Il y a déjà 8 bateaux',cherche:'Je cherche le bateau',absent:'Rescanne le QR code',bloque:'Ce réseau bloque le jeu'}[e];if(e==='ok'&&COULEURS[c])$('telecommande').style.setProperty('--c',COULEURS[c][0])});
   const pose=(a,b)=>{const r=socle.clientWidth*.3;manche.style.transform=`translate(${a*r}px,${b*r}px)`;dit(a,b)};
   const suit=e=>{const b=socle.getBoundingClientRect(),r=b.width*.36;let a=(e.clientX-b.left-b.width/2)/r,c=(e.clientY-b.top-b.height/2)/r;const l=Math.hypot(a,c);if(l>1){a/=l;c/=l}pose(a,c)};
   const lache=e=>{if(e&&e.pointerId!==doigt)return;doigt=null;pose(0,0)};
@@ -21,7 +21,7 @@ function manette(){
 function ecran(){
   $('mare').hidden=false;const lien=$('lien');let n=0,repos=0;
   const montre=()=>{lien.classList.remove('discret');clearTimeout(repos);if(n)repos=setTimeout(()=>lien.classList.add('discret'),4000)};
-  const dessine=c=>{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#'+c);q.make();const k=q.getModuleCount(),cv=$('qr');cv.width=cv.height=k*8;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k*8,k*8);g.fillStyle='#17324d';for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(q.isDark(i,j))g.fillRect(j*8,i*8,8,8);lien.dataset.code=c;lien.hidden=false;montre()};
+  const dessine=c=>{if(lien.dataset.code===c)return;const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#'+c);q.make();const k=q.getModuleCount(),cv=$('qr');cv.width=cv.height=k*8;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k*8,k*8);g.fillStyle='#17324d';for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(q.isDark(i,j))g.fillRect(j*8,i*8,8,8);lien.dataset.code=c;lien.hidden=false;montre()};
   const touches={},sens={ArrowUp:'h',KeyW:'h',ArrowDown:'b',KeyS:'b',ArrowLeft:'g',KeyA:'g',ArrowRight:'d',KeyD:'d'};
   addEventListener('keydown',e=>{if(sens[e.code]){touches[sens[e.code]]=1;e.preventDefault()}});addEventListener('keyup',e=>{delete touches[sens[e.code]]});addEventListener('blur',()=>{for(const k in touches)delete touches[k]});
   /* le QR code s'efface pendant qu'on joue et revient quand on bouge la souris */
