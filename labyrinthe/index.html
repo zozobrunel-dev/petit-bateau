@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Labyrinthe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Un labyrinthe de haies pour 1 à 4 portables : mémorise le plan sur l'ordinateur, puis retrouve ton chemin à travers les feuillages.">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="ordi" hidden>
+  <section id="gauche">
+    <canvas id="titre" width="900" height="220" role="img" aria-label="Labyrinthe"></canvas>
+    <div id="message"><b id="gros" role="status"></b><p id="petit"></p></div>
+    <div id="lien" hidden><canvas id="qr" aria-label="QR code vers le jeu"></canvas><p>Scanne avec ton portable</p></div>
+  </section>
+  <section id="terrain">
+    <canvas id="plan" aria-label="Le plan du labyrinthe"></canvas><canvas id="points"></canvas>
+    <canvas class="rideau g" id="rideauG"></canvas><canvas class="rideau d" id="rideauD"></canvas>
+    <div id="attente" hidden><span>Prochain plan dans</span><b></b></div>
+  </section>
+  <section id="droite">
+    <ol id="joueurs"></ol>
+    <div id="reglages"><div id="tailles" role="group" aria-label="Taille du labyrinthe"></div><button id="son">Activer le son</button></div>
+  </section>
+</main>
+<main id="tel" hidden>
+  <canvas id="vue"></canvas>
+  <div id="jeu" hidden>
+    <span id="rappel" role="status"></span>
+    <div id="manche" hidden><i></i></div>
+    <button id="demi">Demi-tour</button>
+  </div>
+  <div id="bulle" hidden><b role="status"></b><p></p></div>
+  <section id="atelier" hidden>
+    <div id="choix"><p id="avis" role="status">Choisis ta couleur</p><div id="couleurs" role="group" aria-label="Couleur du bonhomme"></div><button class="gros" id="versDessin">Dessiner mon brassard</button></div>
+    <div id="dessin" hidden><canvas id="papier" width="720" height="480" aria-label="Dessine ton brassard avec le doigt"></canvas>
+      <div id="feutres" role="group" aria-label="Feutres"></div><div id="traits" role="group" aria-label="Outils"></div>
+      <div class="ligne"><button id="retour">Retour</button><button class="gros" id="fini">C’est prêt !</button></div></div>
+  </section>
+  <div id="barre" hidden><p id="consigne" role="status"></p><div class="ligne"><button id="changer">Changer</button><button class="gros" id="lancer">Lancer</button></div></div>
+  <div id="noir" hidden><p></p></div>
+  <div id="etat" role="status"></div>
+</main>
+<p id="note" hidden></p>
+<script>
+/* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
+function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
+addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
+</script>
+<script src="regles.js?v=1"></script><script src="sons.js?v=1"></script><script src="peerjs.js?v=1"></script><script src="secours.js?v=1"></script><script src="reseau.js?v=1"></script><script src="jeu.js?v=1"></script>
+</body>
+</html>
