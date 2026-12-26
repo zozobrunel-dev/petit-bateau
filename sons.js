@@ -22,6 +22,13 @@ const Son=(()=>{let C=null,S=null,N=null,muet=false;const change=[];
     explosion(){for(const t of[0,.16,.36])souffle(1700,60,t?.6:1.3,{v:.95,t});note(120,28,1.2,{v:.9});note(90,30,.8,{v:.5,t:.36})},
     coule(){for(let i=0;i<13;i++)note(160+Math.random()*180,420+Math.random()*380,.12,{v:.17,t:i*.1+Math.random()*.05})},
     fantome(){note(300,620,.55,{v:.22,vib:22,a:.2});note(620,340,.75,{v:.22,vib:26,t:.5,a:.05})},
+    /* le trombone triste : wah, wah, wah, waaaaah */
+    defaite(){[[311,.32,0],[294,.32,.38],[277,.32,.76],[262,1.3,1.14]].forEach(([f,d,t],i)=>{for(const[o,v]of[['sawtooth',.2],['square',.07]])note(f,i===3?f*.88:f*.97,d,{o,v,t,vib:i===3?13:4,a:.05})})},
+    toc(){souffle(2200,700,.05,{o:'bandpass',v:.6,Q:2});note(330,160,.05,{o:'square',v:.12})},
+    tresor(){[784,988,1175,1568,1976].forEach((f,i)=>note(f,f,.2,{v:.2,t:i*.07}))},
+    vague(){souffle(180,1400,1,{v:.9,a:.5});souffle(1400,220,1,{v:.8,t:.8,a:.1})},
+    surprise(){[392,523,659].forEach((f,i)=>note(f,f*1.03,.14,{o:'square',v:.12,t:i*.1}));note(880,1320,.4,{o:'triangle',v:.3,t:.32})},
+    grossit(){note(140,560,.7,{o:'triangle',v:.4,vib:10,a:.05})},
     de(){for(let i=0;i<7;i++){const t=i*.09+i*i*.012;souffle(2600,900,.05,{o:'bandpass',v:.5,t,Q:2});note(300-i*12,170,.05,{o:'square',v:.1,t})}},
     torpille(){souffle(900,250,.5,{v:.4});note(120,62,1.5,{o:'sawtooth',v:.12,a:.1});for(let i=0;i<9;i++)note(200+Math.random()*120,480+Math.random()*200,.09,{v:.1,t:.3+i*.13})},
     geyser(){souffle(500,90,.9,{v:.9});note(95,30,.8,{v:.8});souffle(700,3000,.7,{o:'bandpass',v:.45,t:.08})},
