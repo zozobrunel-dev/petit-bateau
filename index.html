@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <title>Petit bateau</title>
-<meta name="claude:search" content="Jeu de bateaux télécommandés pour 1 à 4 portables, en dessin cartoon. L'ordinateur montre l'eau ; chacun scanne un QR code, choisit et décore son bateau, place son bateau et vise en secret sur son portable, puis tous les bateaux sont révélés et les canons tirent en même temps. Le dernier à flot gagne.">
+<meta name="claude:search" content="Jeu de bateaux télécommandés pour 1 à 4 portables, en dessin cartoon. L'ordinateur montre l'eau ; chacun scanne un QR code, choisit et décore son bateau, place son bateau et vise en secret sur son portable, puis tous les bateaux sont révélés et les canons tirent en même temps. Une question de culture générale donne un petit pouvoir à chaque tour, et ceux qui coulent deviennent des fantômes. Le dernier à flot gagne.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div id="mare" hidden></div>
 <div id="tableau" hidden><b id="titre" role="status"></b><span id="temps" class="rebours"></span><div id="pastilles"></div></div>
+<div id="question" hidden><p id="enonce" role="status"></p><ol id="reponses"></ol></div>
+<button id="son" hidden>Activer le son</button>
 <div id="lien" hidden><canvas id="qr" aria-label="QR code vers la manette"></canvas><p>Scanne avec ton portable</p></div>
 <p id="note" hidden></p>
 <main id="tel" hidden>
   <div id="carte"></div>
   <div class="hautel"><span class="voyant"><i id="led"></i><span id="etat" role="status">Je cherche le bateau</span></span><p id="consigne" role="status"></p><span id="coeurs" class="vies" hidden></span><span id="chrono" class="rebours" hidden></span></div>
   <div id="socle" role="application" aria-label="Joystick"><div id="manche"></div></div>
+  <span id="pouvoir" hidden></span>
+  <section id="quiz" hidden><p id="enonceT"></p><div id="choixT"></div></section>
   <button id="changer" hidden>Mon bateau</button>
   <button id="action" hidden></button>
   <section id="atelier" hidden>
@@ -35,6 +39,6 @@
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="qrcode.js?v=9"></script><script src="peerjs.js?v=9"></script><script src="regles.js?v=9"></script><script src="chantier.js?v=9"></script><script src="scene.js?v=9"></script><script src="balade.js?v=9"></script><script src="secours.js?v=9"></script><script src="reseau.js?v=9"></script><script src="hote.js?v=9"></script><script src="atelier.js?v=9"></script><script src="manette.js?v=9"></script><script src="jeu.js?v=9"></script>
+<script src="qrcode.js?v=10"></script><script src="peerjs.js?v=10"></script><script src="sons.js?v=10"></script><script src="questions.js?v=10"></script><script src="regles.js?v=10"></script><script src="chantier.js?v=10"></script><script src="scene.js?v=10"></script><script src="balade.js?v=10"></script><script src="secours.js?v=10"></script><script src="reseau.js?v=10"></script><script src="hote.js?v=10"></script><script src="atelier.js?v=10"></script><script src="manette.js?v=10"></script><script src="jeu.js?v=10"></script>
 </body>
 </html>

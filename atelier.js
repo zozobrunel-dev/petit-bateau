@@ -4,7 +4,7 @@ function creeAtelier(doigtEn,change,fini){
   const $=i=>document.getElementById(i),boite=$('atelier'),papier=$('papier'),g=papier.getContext('2d');let lu=null;try{lu=JSON.parse(localStorage.getItem('look'))}catch{}
   const look=propreLook(lu)||{...lookHasard(),d:''};let feutre=0,taille=1,trait='',doigt=null,dernier=null,angle=6,minuteur=0;
   const bouton=(par,cl,nom,f)=>{const b=document.createElement('button');b.className=cl;b.setAttribute('aria-label',nom);b.addEventListener('click',f);par.append(b);return b};
-  const F=FORMES.map((n,f)=>{const b=bouton($('formes'),'forme',n,()=>{look.f=f;maj()});b.append(toile(CASE));return b});
+  const F=FORMES.slice(0,FANTOME).map((n,f)=>{const b=bouton($('formes'),'forme',n,()=>{look.f=f;maj()});b.append(toile(CASE));return b});
   const C=COULEURS.map(([c,n],t)=>{const b=bouton($('couleurs'),'rond',n,()=>{look.t=t;maj()});b.style.background=c;return b});
   const noms=['Noir','Rouge','Orange','Jaune','Vert','Bleu','Violet','Rose','Gomme'];
   const P=FEUTRES.map((c,i)=>{const b=bouton($('feutres'),'rond'+(i===8?' gomme':''),noms[i],()=>{feutre=i;outils()});b.style.background=c;return b}), S=TAILLES.map((t,i)=>{const b=bouton($('feutres'),'rond taille',['Trait fin','Trait moyen','Gros trait'][i],()=>{taille=i;outils()});b.style.setProperty('--t',t*2+4+'px');return b});

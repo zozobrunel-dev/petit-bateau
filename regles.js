@@ -1,24 +1,33 @@
 /* LES RÈGLES, sans aucun affichage : la taille de l'eau, les déplacements, les tirs, les ordis.
    Un bateau : {c (sa place, 0 à 3), x, z (place), a (direction du canon, 0 = vers le bas de l'écran)} */
-/* TB : la taille des bateaux. PILOTE puis VISE : les secondes pour se placer, puis pour viser.
+/* TB : la taille des bateaux. QUIZ, PILOTE puis VISE : les secondes pour répondre, se placer, puis viser.
+   COQUE et BOULET : les rayons d'un bateau et d'un boulet (MINI et GROS avec un pouvoir). BOMBE : le rayon touché par la bombe d'un fantôme.
    À la révélation (en ms) : trois COMPTE pour le 3, 2, 1, puis TRAJET pour naviguer, et les canons tirent à TIR */
-const REGLES={L:22,H:13,BORD:.9,TB:.62,VIES:3,PILOTE:30,VISE:15,RAYON:.85,VITESSE:15,COMPTE:650,TRAJET:2500,TIR:4850,FIN_TIR:9500};
+const REGLES={L:22,H:13,BORD:.9,TB:.55,VIES:2,QUIZ:30,BRAVO:3200,PILOTE:30,VISE:15,COQUE:.6,MINI:.38,BOULET:.12,GROS:.32,BOMBE:1,VITESSE:15,CHUTE:900,COMPTE:650,TRAJET:2500,TIR:4850};
+/* les petits pouvoirs d'une bonne réponse. Le dernier est pour les fantômes */
+const POUVOIRS={double:'Deuxième boulet en plus',gros:'Boulet plus gros',rebond:'Ton boulet rebondit une fois',mini:'Ton bateau rétrécit',bombe:'Bombe plus grosse'};
+const tireAuSort=(fan,avant)=>{const l=fan?['bombe']:Object.keys(POUVOIRS).filter(p=>p!=='bombe'&&p!==avant);return l[Math.random()*l.length|0]};
 const DEPART=[[-7,-3.2],[7,-3.2],[-7,3.4],[7,3.4]];
 const limite=(v,a,b)=>Math.min(b,Math.max(a,v)), dansEau=(x,z)=>[limite(+x||0,-REGLES.L/2+REGLES.BORD,REGLES.L/2-REGLES.BORD),limite(+z||0,-REGLES.H/2+REGLES.BORD,REGLES.H/2-REGLES.BORD)];
-/* chacun se place où il veut à chaque tour. Pour que la partie se termine, les boulets grossissent : RAYON au premier tour, puis un peu plus à chaque tour */
-const rayonAu=tour=>Math.min(1.8,REGLES.RAYON+.1*Math.max(0,tour-1)), grosseur=rayon=>rayon-.58;
+/* le duel : à deux, chacun a son côté (-1 à gauche, 1 à droite) et ne dépasse pas la ligne du milieu. 0 : partout */
+const dansZone=cote=>(x,z)=>{[x,z]=dansEau(x,z);return[cote<0?Math.min(x,-.9):cote>0?Math.max(x,.9):x,z]};
+const rayonBombe=p=>p==='bombe'?REGLES.BOMBE*1.5:REGLES.BOMBE;
 /* deux bateaux au même endroit se poussent */
 function ecarte(l){for(let n=0;n<30;n++){let ok=true;for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>=1.59)continue;ok=false;if(d<.01){dx=1;dz=.3;d=1.04}const p=(1.6-Math.min(d,1.6))/2+.01;[a.x,a.z]=dansEau(a.x-dx/d*p,a.z-dz/d*p);[b.x,b.z]=dansEau(b.x+dx/d*p,b.z+dz/d*p)}if(ok)break}return l}
-/* tous les tirs partent en même temps, tout droit, et s'arrêtent au premier bateau. cible : sa place, ou -1 dans l'eau */
-function calculeTirs(l,R=REGLES.RAYON){return l.map(b=>{const sx=Math.sin(b.a),sz=Math.cos(b.a);let L=Infinity,cible=-1;
-  if(sx)L=Math.min(L,(Math.sign(sx)*(REGLES.L/2+.8)-b.x)/sx);if(sz)L=Math.min(L,(Math.sign(sz)*(REGLES.H/2+.8)-b.z)/sz);
-  for(const o of l){if(o===b)continue;const dx=o.x-b.x,dz=o.z-b.z,av=dx*sx+dz*sz,cote=Math.abs(dx*sz-dz*sx);if(av>0&&cote<R){const d=av-Math.sqrt(R**2-cote**2)*.55;if(d<L){L=d;cible=o.c}}}
-  return{c:b.c,L:Math.max(.3,L),cible}})}
+/* le chemin d'un boulet : pts = d'où il part, ses rebonds, où il finit ; cible = la place du bateau touché, ou -1 */
+function vol(l,b,a,G,rebonds){let x=b.x,z=b.z,sx=Math.sin(a),sz=Math.cos(a),D=0;const pts=[[x,z]];for(;;){const bord=rebonds?0:.8;let L=Infinity,cible=-1,mur='';
+  if(sx){const q=(Math.sign(sx)*(REGLES.L/2+bord)-x)/sx;if(q<L){L=q;mur='x'}}if(sz){const q=(Math.sign(sz)*(REGLES.H/2+bord)-z)/sz;if(q<L){L=q;mur='z'}}
+  for(const o of l){if(o===b)continue;const R=(o.p==='mini'?REGLES.MINI:REGLES.COQUE)+G,dx=o.x-x,dz=o.z-z,av=dx*sx+dz*sz,cote=Math.abs(dx*sz-dz*sx);if(av>0&&cote<R){const d=av-Math.sqrt(R**2-cote**2)*.55;if(d<L){L=d;cible=o.c}}}
+  L=Math.max(.3,L);D+=L;x+=sx*L;z+=sz*L;pts.push([x,z]);if(cible>=0||!rebonds--)return{c:b.c,G,pts,L:D,cible};if(mur==='x')sx=-sx;else sz=-sz}}
+/* tous les tirs partent en même temps, tout droit, et s'arrêtent au premier bateau. p : le pouvoir du bateau */
+function calculeTirs(l){return l.flatMap(b=>{const t=[vol(l,b,b.a,b.p==='gros'?REGLES.GROS:REGLES.BOULET,b.p==='rebond'?1:0)];if(b.p==='double')t.push(vol(l,b,b.a+.14,REGLES.BOULET,0));return t})}
+/* les bombes des fantômes : f = [{c,x,z,p}], l = les bateaux. touches = les places touchées */
+const calculeBombes=(f,l)=>f.map(b=>{const R=rayonBombe(b.p);return{c:b.c,x:b.x,z:b.z,R,touches:l.filter(o=>Math.hypot(o.x-b.x,o.z-b.z)<R+.3).map(o=>o.c)}});
 /* conduire : le bateau tourne vers le joystick, accélère, glisse un peu. borne(x,z) dit où il a le droit d'aller */
 function avance(b,joy,dt,borne=dansEau){const l=Math.hypot(joy.x,joy.y),sx=Math.sin(b.a),sz=Math.cos(b.a);let gaz=0,tourne=0;if(l>.12){const e0=Math.atan2(joy.x,joy.y)-b.a,e=Math.atan2(Math.sin(e0),Math.cos(e0));tourne=limite(e*4,-4,4)*Math.min(1,.35+l);gaz=l*Math.max(.3,Math.cos(e))}
   b.w+=(tourne-b.w)*Math.min(1,dt*11);b.a+=b.w*dt;const v=b.vx*sx+b.vz*sz,la=b.vx*Math.cos(b.a)-b.vz*sx,na=v+(gaz*10-v*2)*dt,nl=la*Math.exp(-4*dt);b.vx=sx*na+Math.cos(b.a)*nl;b.vz=sz*na-sx*nl;b.x+=b.vx*dt;b.z+=b.vz*dt;const[x,z]=borne(b.x,b.z);if(Math.abs(x-b.x)>1e-6){b.x=x;b.vx*=.5}if(Math.abs(z-b.z)>1e-6){b.z=z;b.vz*=.5}
   b.roul+=(-b.w*.04*Math.min(1,Math.abs(na)/2)-b.roul)*Math.min(1,dt*6)}
 const neuf=(x,z,a)=>({x,z,a,vx:0,vz:0,w:0,roul:0,q:0});
-/* un ordi : il se place au hasard et vise près de l'endroit où il a vu quelqu'un */
-function joueOrdi(autres){const x=(Math.random()-.5)*(REGLES.L-2*REGLES.BORD),z=(Math.random()-.5)*(REGLES.H-2*REGLES.BORD),o=autres[Math.random()*autres.length|0],f=7,cx=o?o.x+(Math.random()-.5)*f:(Math.random()-.5)*14,cz=o?o.z+(Math.random()-.5)*f:(Math.random()-.5)*8;return{x,z,a:Math.atan2(cx-x,cz-z)}}
-if(typeof module!=='undefined')module.exports={rayonAu,REGLES,ecarte,calculeTirs,joueOrdi,dansEau};
+/* un ordi : il se place au hasard dans sa zone et vise près de l'endroit où il a vu quelqu'un. Un fantôme lâche sa bombe par là aussi */
+function joueOrdi(autres,cote=0){const h=()=>Math.random()-.5,[x,z]=dansZone(cote)(h()*REGLES.L,h()*REGLES.H),o=autres[Math.random()*autres.length|0]||{x:0,z:0},cx=limite(o.x+h()*7,-10,10),cz=limite(o.z+h()*7,-6,6);return{x,z,a:Math.atan2(cx-x,cz-z),bx:cx,bz:cz}}
+if(typeof module!=='undefined')module.exports={REGLES,ecarte,calculeTirs,calculeBombes,joueOrdi,dansEau,tireAuSort};

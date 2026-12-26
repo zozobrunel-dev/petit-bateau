@@ -3,12 +3,12 @@
 function manette(code){
   const $=i=>document.getElementById(i),tel=$('tel'),action=$('action'),socle=$('socle'),manche=$('manche');tel.hidden=false;
   const sc=creeScene($('carte'),{petit:true}),joy={x:0,y:0},T=()=>performance.now();
-  let ph='',k='',d={},moi=null,et=0,visee=null,anneau=null,lui=null,coeurs=-1,decore=false,av=T();
+  let ph='',k='',d={},moi=null,et=0,rep=-1,visees=[],anneau=null,lui=null,coeurs=-1,decore=false,av=T();
   /* si le portable est tenu droit, la page est tournée d'un quart : on tourne aussi le doigt */
   const debout=()=>innerHeight>innerWidth, doigtEn=e=>debout()?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
-  let dit=()=>{};const atelier=creeAtelier(doigtEn,l=>{tel.style.setProperty('--c',COULEURS[l.t][0]);if(lui)sc.bateau(0,l);envoie(true)},()=>{envoie(true);if(d.ph)recu(d)}),moiB=()=>sc.bateau(0,atelier.look);tel.style.setProperty('--c',COULEURS[atelier.look.t][0]);
+  let dit=()=>{};const atelier=creeAtelier(doigtEn,l=>{tel.style.setProperty('--c',COULEURS[l.t][0]);if(lui)sc.bateau(0,l);envoie(true)},()=>{envoie(true);if(d.ph)recu(d)}),moiB=()=>sc.bateau(0,d.f&&ph!=='balade'?{...atelier.look,f:FANTOME}:atelier.look);tel.style.setProperty('--c',COULEURS[atelier.look.t][0]);
   /* le look part avec les messages tant que l'ordinateur ne l'a pas bien reçu */
-  const envoie=vite=>dit({...(atelier.ouvert&&{at:1}),...(d.lk!==cleLook(atelier.look)&&{l:{...atelier.look}}),...(ph==='place'?(moi?{x:0,y:0,k,px:+moi.x.toFixed(2),pz:+moi.z.toFixed(2),pa:+moi.a.toFixed(3),et}:{x:0,y:0}):ph==='balade'&&!atelier.ouvert?{x:joy.x,y:joy.y}:{x:0,y:0})},vite);
+  const envoie=vite=>dit({...(atelier.ouvert&&{at:1}),...(d.lk!==cleLook(atelier.look)&&{l:{...atelier.look}}),...(ph==='quiz'?{x:0,y:0,k,...(rep>=0&&{r:rep})}:ph==='place'?(moi?{x:0,y:0,k,px:+moi.x.toFixed(2),pz:+moi.z.toFixed(2),pa:+moi.a.toFixed(3),et}:{x:0,y:0}):ph==='balade'&&!atelier.ouvert?{x:joy.x,y:joy.y}:{x:0,y:0})},vite);
   dit=ouvreManette(code,(e,m,ms)=>{const bon=e==='ok';$('led').classList.toggle('ok',bon);tel.classList.toggle('perdu',!bon);
     $('etat').textContent={plein:'Il y a déjà 4 bateaux',cherche:'Je cherche le bateau',absent:'Rescanne le QR code',bloque:'Ce réseau bloque le jeu'}[e]||(ms!==null&&ms<3000?`${Math.max(1,Math.round(ms))} ms`:'Connecté');
     if(bon)recu(m);else if(ph==='balade'||!ph)action.hidden=true});
@@ -16,33 +16,37 @@ function manette(code){
   function recu(m){d=m;if(m.c===undefined)return;if(m.k!==k)phase();if(m.lk!==cleLook(atelier.look))envoie();vie(m.v);
     if(ph==='balade'){const w=m.w;if(w)bouton(w>1?`On attend ${w} bateaux`:'On attend 1 bateau','doux');else bouton(m.n>1?`Lancer la partie à ${m.n}`:'Jouer contre l’ordi');action.disabled=!!w;
       if(m.m){const[x,z,a]=m.m;if(lui)Object.assign(lui,{tx:x,tz:z,ta:a});else{lui={...neuf(x,z,a),tx:x,tz:z,ta:a};moiB().pose(x,z,a).arrive()}}}
-    if(ph==='place'){if(moi&&!et&&!m.q)etape(1);rebours($('chrono'),m.q?m.s-REGLES.VISE:m.s,m.q?REGLES.PILOTE:REGLES.VISE)}}
+    if(ph==='quiz')quiz();
+    if(ph==='place'){if(moi&&!et&&m.vise)etape(d.f?2:1);rebours($('chrono'),m.vise?m.s:m.s-REGLES.VISE,m.vise?REGLES.VISE:REGLES.PILOTE)}}
+  /* la question : quatre gros boutons, puis la correction et le pouvoir gagné */
+  let montree='';function quiz(){if(rep<0&&d.r>=0)rep=d.r;const fait=d.b!==undefined,vu=k+rep+fait;if(!fait)rebours($('chrono'),d.s,REGLES.QUIZ);$('chrono').hidden=fait;if(vu===montree)return;montree=vu;$('enonceT').textContent=d.q.t;
+    if(!d.dans)consigne('Tu joues la prochaine partie');else if(!fait)consigne(rep<0?'Choisis la bonne réponse':'C’est noté ! On attend les autres');else{const bon=d.r===d.b;consigne(bon?'Bravo ! '+POUVOIRS[d.p]:rep<0?'Trop tard !':'Raté, pas de pouvoir ce tour-ci');bon?Son.juste():Son.faux()}
+    $('choixT').replaceChildren(...d.q.a.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.disabled=rep>=0||fait||!d.dans;b.className=fait?(i===d.b?'bonne':i===rep?'fausse':'pale'):i===rep?'prise':rep>=0?'pale':'';b.addEventListener('click',()=>{if(rep>=0)return;rep=i;Son.tape();quiz();envoie(true)});return b}))}
   /* mes cœurs, en haut ; quand j'en perds un, le portable vibre et devient rouge */
-  function vie(v){const e=$('coeurs');e.hidden=v===undefined||ph==='fin';if(v===undefined||v===coeurs)return;if(v<coeurs&&ph==='tir'){navigator.vibrate?.(200);tel.classList.remove('aie');void tel.offsetWidth;tel.classList.add('aie')}coeurs=v;e.replaceChildren(...Array.from({length:REGLES.VIES},(_,i)=>{const h=document.createElement('b');h.className=i<v?'':'perdu';return h}))}
+  function vie(v){const e=$('coeurs');e.hidden=v===undefined||ph==='fin'||!!d.f;if(v===undefined||v===coeurs)return;if(v<coeurs&&ph==='tir'){navigator.vibrate?.(200);Son.touche();tel.classList.remove('aie');void tel.offsetWidth;tel.classList.add('aie')}coeurs=v;e.replaceChildren(...Array.from({length:REGLES.VIES},(_,i)=>{const h=document.createElement('b');h.className=i<v?'':'perdu';return h}))}
   /* ---- changement de phase ---- */
-  function phase(){ph=d.ph;k=d.k;moi=lui=null;et=0;coeurs=-1;sc.vide();for(const e of[visee,anneau])e?.remove();visee=anneau=null;$('chrono').hidden=ph!=='place';$('changer').hidden=ph!=='balade';action.disabled=false;tel.dataset.ph=ph;
+  function phase(){ph=d.ph;k=d.k;moi=lui=null;et=0;rep=-1;$('quiz').hidden=ph!=='quiz';$('pouvoir').hidden=ph!=='place'||!d.p;$('pouvoir').textContent=d.p?POUVOIRS[d.p]:'';sc.duel(ph==='place'&&d.duel,d.cote||0);coeurs=-1;sc.vide();for(const e of[...visees,anneau])e?.remove();visees=[];anneau=null;$('chrono').hidden=ph!=='place'&&ph!=='quiz';$('changer').hidden=ph!=='balade';action.disabled=false;tel.dataset.ph=ph;
     if(ph==='balade'){consigne('Balade-toi !');anneau=sc.el('anneau');if(!decore){decore=true;atelier.ouvre()}}
-    else{atelier.ferme();if(ph==='place')placer();
+    else{atelier.ferme();if(ph==='quiz')bouton('');else if(ph==='place')placer();
       else if(ph==='tir'){consigne('Regarde l’ordi !');bouton('');if(d.m)moiB().pose(...d.m)}
-      else{moiB().pose(0,.5,.5).arrive();consigne(d.g?'Tu as gagné !':d.nom?d.nom+' a gagné !':'Égalité, tout le monde a coulé !');bouton('Rejouer')}}envoie(true)}
-  function placer(){bouton('');if(!d.m){consigne(d.dans?'Tu as coulé. Regarde l’ordi !':'Tu joues la prochaine partie');return}
-    moi=neuf(...d.m);anneau=sc.el('anneau');moiB().pose(moi.x,moi.z,moi.a);etape(0)}
-  /* étape 0 : on pilote ; 1 : on tourne le canon ; 2 : prêt */
-  function etape(n){et=n;tel.dataset.et=n;moi.vx=moi.vz=moi.w=0;if(n===1&&!visee)visee=sc.el('visee');
-    consigne(['Pilote jusqu’à ta cachette','Tourne le joystick pour viser','C’est noté ! On attend les autres'][n]);bouton(['Je me cache ici','Prêt !','Changer'][n],n===2?'doux':'');envoie(true)}
+      else{moiB().pose(0,.5,.5).arrive();if(d.g)Son.victoire();consigne(d.g?'Tu as gagné !':d.nom?d.nom+' a gagné !':'Égalité, tout le monde a coulé !');bouton('Rejouer')}}envoie(true)}
+  function placer(){bouton('');if(!d.m){consigne('Tu joues la prochaine partie');return}
+    moi=neuf(...d.m);[moi.x,moi.z]=dansZone(d.cote)(moi.x,moi.z);anneau=sc.el(d.f?'anneau cible':'anneau');moiB().pose(moi.x,moi.z,moi.a);etape(0)}
+  /* étape 0 : on pilote ; 1 : on tourne le canon ; 2 : prêt. Un fantôme passe directement de 0 à 2 : il lâche sa bombe là où il est */
+  function etape(n){et=n;tel.dataset.et=n;moi.vx=moi.vz=moi.w=0;if(n===1&&!visees.length)visees=[sc.el('visee'),sc.el('visee')];
+    consigne(d.f?['Fantôme ! Place ta bombe','','Bombe prête ! On attend les autres'][n]:[d.duel?'Duel ! Reste de ton côté':'Pilote jusqu’à ta cachette','Tourne le joystick pour viser','C’est noté ! On attend les autres'][n]);bouton(d.f?['Bombe ici !','','Changer'][n]:['Je me cache ici','Prêt !','Changer'][n],n===2?'doux':'');envoie(true)}
   $('changer').addEventListener('click',()=>{lache();atelier.ouvre()});
-  action.addEventListener('click',()=>{if(ph==='balade'||ph==='fin')dit({x:0,y:0,go:k},true);else if(ph==='place'&&moi)etape(et===2?1:et+1)});
+  action.addEventListener('click',()=>{if(ph==='balade'||ph==='fin')dit({x:0,y:0,go:k},true);else if(ph==='place'&&moi){Son.tape();etape(d.f?(et?0:2):et===2?1:et+1)}});
   /* ---- à chaque image ---- */
   function dessineMoi(b){const v=moiB();v.roul=b.roul;v.pose(b.x,b.z,b.a);rondMoi(b)}
-  function rondMoi(b){if(!anneau)return;const[X,Y]=sc.px(b.x,b.z),r=1.15*sc.s;anneau.style.width=2*r+'px';anneau.style.height=2*r*PENTE+'px';anneau.style.transform=`translate(${X-r}px,${Y-r*PENTE}px)`}
+  function rondMoi(b){if(!anneau)return;const[X,Y]=sc.px(b.x,b.z),r=(d.f&&ph==='place'?rayonBombe(d.p):1.05)*sc.s;anneau.style.width=2*r+'px';anneau.style.height=2*r*PENTE+'px';anneau.style.transform=`translate(${X-r}px,${Y-r*PENTE}px)`}
   function image(){requestAnimationFrame(image);const n=T(),dt=Math.min(.1,(n-av)/1000);av=n;
     if(ph==='balade'){const f=1-Math.exp(-9*dt),o=lui;if(o&&!atelier.ouvert){const x=o.x,z=o.z;o.x+=(o.tx-o.x)*f;o.z+=(o.tz-o.z)*f;o.a+=Math.atan2(Math.sin(o.ta-o.a),Math.cos(o.ta-o.a))*f;dessineMoi(o);o.q+=Math.hypot(o.x-x,o.z-z)*1.5;if(o.q>1){o.q=0;sc.sillage(o)}}}
     else if(ph==='place'&&moi){
-      if(et===0){const m=Math.ceil(dt/.02);for(let i=0;i<m;i++)avance(moi,joy,dt/m,dansEau);moi.q+=Math.hypot(moi.vx,moi.vz)*dt*1.5;if(moi.q>1){moi.q=0;sc.sillage(moi)}if(joy.x||joy.y)envoie()}
+      if(et===0){const m=Math.ceil(dt/.02);for(let i=0;i<m;i++)avance(moi,joy,dt/m,dansZone(d.cote));moi.q+=Math.hypot(moi.vx,moi.vz)*dt*1.5;if(moi.q>1){moi.q=0;sc.sillage(moi)}if(joy.x||joy.y)envoie()}
       else if(et===1){const l=Math.hypot(joy.x,joy.y);moi.roul=0;if(l>.12){const e=Math.atan2(joy.x,joy.y)-moi.a,q=Math.atan2(Math.sin(e),Math.cos(e));moi.a+=limite(q*7,-3.2,3.2)*Math.min(1,l*l+.15)*dt;envoie()}}
       dessineMoi(moi);
-      if(visee){const sx=Math.sin(moi.a),sz=Math.cos(moi.a),L=Math.max(1.2,calculeTirs([{c:0,...moi}])[0].L-.6),[X,Y]=sc.px(moi.x+sx*.95,moi.z+sz*.95,.25),[U,V]=sc.px(moi.x+sx*L,moi.z+sz*L,.25);visee.style.setProperty('--h',2*grosseur(d.r)*sc.s+'px');visee.style.width=Math.hypot(U-X,V-Y)+'px';visee.style.transform=`translate(${X}px,${Y}px) rotate(${Math.atan2(V-Y,U-X)}rad)`}
-}}
+      if(visees.length){const J=calculeTirs([{c:0,...moi,p:d.p}]).flatMap(t=>t.pts.slice(1).map((b,i)=>[t.pts[i],b,t.G,i]));visees.forEach((e,n)=>{const j=J[n];e.style.display=j?'':'none';if(!j)return;const[[x,z],[u,v],G,i]=j,L=Math.hypot(u-x,v-z)||1,f=i?0:Math.min(.8,L*.4),[X,Y]=sc.px(x+(u-x)/L*f,z+(v-z)/L*f,.25),[U,V]=sc.px(u,v,.25);e.style.setProperty('--h',2*G*sc.s+'px');e.style.width=Math.hypot(U-X,V-Y)+'px';e.style.transform=`translate(${X}px,${Y}px) rotate(${Math.atan2(V-Y,U-X)}rad)`})}}}
   image();
   /* ---- le joystick : il vient sous le pouce, n'importe où sur l'écran ---- */
   let doigt=null,bx=0,by=0;
