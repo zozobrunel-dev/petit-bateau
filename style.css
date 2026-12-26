@@ -31,17 +31,22 @@ button{font:inherit;color:#17324d;border:0;cursor:pointer;touch-action:manipulat
 button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 
 /* l'eau et ce qui flotte dessus */
-.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=8) center/cover}
+.eau{overflow:hidden;background:#1fa6c0 url(eau.jpg?v=9) center/cover}
 .calque,.calque i{position:absolute;left:0;top:0;display:block;pointer-events:none}.calque{inset:0}
 .bateau{will-change:transform}.coque{display:block;width:100%;height:100%}
 .calque .vaguelette{width:44px;height:13px;border-top:3px solid #e9fffb;border-radius:50%;opacity:0;animation:vag 6s infinite}
 @keyframes vag{0%,30%{opacity:0;transform:translateX(0)}50%{opacity:.8}75%,to{opacity:0;transform:translateX(26px)}}
 .mousse{width:20px;height:15px;margin:-7px 0 0 -10px;border-radius:50%;background:#f4fffb}
-.fumee{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff}
+.fumee{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fff 25%,var(--k,#fff) 160%)}
 .goutte{width:11px;height:11px;margin:-5px 0 0 -5px;border-radius:50%;background:#eafffb}
-.boulet{width:17px;height:17px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#93a7b8 0 14%,#26394b 32%,#111f2c);box-shadow:0 0 0 2px #0d1b28}
-.paf{width:92px;height:92px;margin:-46px 0 0 -46px;background:#ff5a2a;clip-path:polygon(50% 0,60% 26%,84% 10%,78% 37%,100% 45%,79% 58%,92% 84%,64% 75%,52% 100%,41% 76%,14% 90%,23% 61%,0 50%,23% 38%,12% 12%,40% 26%)}
-.paf::after{content:"";position:absolute;inset:18px;background:#ffd93b;clip-path:inherit}
+.boulet{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 16%,#fff9 34%,#fff0 62%),var(--k);box-shadow:0 0 0 1.5px #17324d,0 0 0 4px #ffffff70}
+.trainee{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle,#fff 10%,var(--k) 85%)}
+.onde{width:60px;height:44.5px;margin:-22px 0 0 -30px;border-radius:50%;border:5px solid var(--k);box-shadow:inset 0 0 0 2px #fff}
+.flamme{width:46px;height:34px;margin:-17px 0 0 0;transform-origin:0 50%;background:linear-gradient(90deg,#fff 15%,#ffe27a 45%,var(--k));clip-path:polygon(0 50%,22% 14%,50% 6%,72% 26%,100% 50%,72% 74%,50% 94%,22% 86%)}
+.goutte.teinte{background:var(--k)}
+.eclat{width:13px;height:13px;margin:-6px 0 0 -6px;border-radius:3px;background:var(--k)}.eclat.clair{background:#fff;border-radius:50%}
+.paf{width:92px;height:92px;margin:-46px 0 0 -46px;background:var(--k);clip-path:polygon(50% 0,60% 26%,84% 10%,78% 37%,100% 45%,79% 58%,92% 84%,64% 75%,52% 100%,41% 76%,14% 90%,23% 61%,0 50%,23% 38%,12% 12%,40% 26%)}
+.paf::after{content:"";position:absolute;inset:15px;background:radial-gradient(circle,#fff 25%,#ffe27a 60%);clip-path:inherit}
 .vies{display:flex;gap:3px;white-space:nowrap}.calque .vies{z-index:960}.calque .vies[hidden]{display:none}
 .vies b{width:20px;height:18px;background:#ff3d55;clip-path:path("M10 17.5C4 13 0 9.500 0 5.500 0 2.500 2.300 .5 5 .5c2 0 3.900 1 5 3 1.100-2 3-3 5-3 2.700 0 5 2 5 5 0 4-4 7.500-10 12z")}
 .vies .perdu{background:#0d4a63}
@@ -55,8 +60,8 @@ button:focus-visible{outline:4px solid #17324d;outline-offset:3px}
 .pastille.ok{background:#c9f7b4}.pastille.coule{opacity:.55}
 
 .calque .visee{height:0;border-top:5px dotted #fff;transform-origin:0 0;margin-top:-2px;z-index:95}
+.calque .visee::before{content:"";position:absolute;left:0;right:0;top:calc(var(--h)/-2 - 2px);height:var(--h);border-radius:99px;background:linear-gradient(90deg,#ffffff70,#ffffff10)}
 .calque .visee::after{content:"";position:absolute;right:-14px;top:-17px;width:18px;height:18px;border:5px solid #fff;border-radius:50%}
-.calque .portee{border:3px dashed #ffffffb0;border-radius:50%;z-index:1}
 @media(prefers-reduced-motion:reduce){.vaguelette{animation:none!important}}
 #tel .vies b{width:15px;height:13px;zoom:1;clip-path:path("M7.5 13C3 9.700 0 7 0 4 0 1.800 1.700 .3 3.700 .3c1.500 0 2.900 .8 3.800 2.200C8.400 1.100 9.800 .3 11.300 .3 13.300 .3 15 1.800 15 4c0 3-3 5.700-7.500 9z")}
 

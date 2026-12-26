@@ -13,12 +13,12 @@ function hote(){
       const l=d.l&&propreLook(d.l);if(l)j.look=l;j.at=d.at?1:0;
       if(d.go&&d.go===cle()){if(ph==='balade')commence();else if(ph==='fin')balade();return}
       const p=P.find(b=>b.id===j.id);if(ph!=='place'||!p||p.v<=0||d.k!==cle())return;
-      if(d.px!==undefined){const[x,z]=placePermise(d.px,d.pz,p.avant,porteeAu(tour));p.x=x;p.z=z;p.a=+d.pa||0}
+      if(d.px!==undefined){const[x,z]=dansEau(d.px,d.pz);p.x=x;p.z=z;p.a=+d.pa||0}
       const et=limite(+d.et||0,0,2)|0,ok=et===2;if(et!==p.et){p.et=et;p.ok=ok;/* tout le monde est placé : on passe aux 15 secondes pour viser */if(vivants().every(b=>b.et))fin=Math.min(fin,T()+REGLES.VISE*1000);tableau();if(vivants().every(b=>b.ok))tire()}},
     /* chaque portable ne reçoit que son propre bateau (m), jamais celui des autres. lk : le look bien reçu ; w : combien sont encore au chantier */
     etat(j){const o={c:j.c,ph,k:cle(),n:prets().length,w:reseau.joueurs.filter(b=>b.at||!b.look).length,lk:j.look?cleLook(j.look):''},p=P.find(b=>b.id===j.id);if(ph==='balade'){const b=bal.F.get(j.id);if(b)o.m=lieu(b);return o}
       o.dans=p?1:0;if(p)o.v=p.v-(ph==='tir'?p.coups:0);
-      if(ph==='place'){o.r=porteeAu(tour);o.q=pilotage()?1:0;o.s=Math.max(0,Math.ceil((fin-T())/1000));if(p&&p.v>0){o.m=lieu(p.dep);o.lim=p.avant?1:0}}
+      if(ph==='place'){o.r=rayonAu(tour);o.q=pilotage()?1:0;o.s=Math.max(0,Math.ceil((fin-T())/1000));if(p&&p.v>0){o.m=lieu(p.dep)}}
       if(ph==='tir'){const b=tirs.l.find(b=>p&&b.c===p.c);if(b)o.m=lieu(b)}if(ph==='fin'){o.g=p&&p.c===gagnant?1:0;o.nom=gagnant<0?'':nomDe(P.find(q=>q.c===gagnant).look)}return o}};
   const cle=()=>ph+k;
   function passe(n){ph=n;if(n!=='balade')lien.classList.add('discret');k++;tableau();reseau.pousse()}
@@ -28,10 +28,10 @@ function hote(){
     if(J.length===1)for(let c=0;c<4;c++)if(c!==J[0].c)P.push({id:'ordi'+c,ordi:1,c,v:REGLES.VIES,look:lookHasard(P.map(p=>p.look))});
     for(const p of P)p.dep=p.dep||{x:DEPART[p.c][0],z:DEPART[p.c][1],a:DEPART[p.c][0]<0?1.57:-1.57};ecarte(P.map(p=>p.dep));tour=0;bal.arrete();placement()}
   /* pendant que chacun se cache, l'ordinateur montre les bateaux là où ils étaient. dep : d'où chacun part ; avant : sa place au tour d'avant */
-  function placement(){tour++;for(const p of vivants()){p.ok=false;p.et=0;p.coups=0;Object.assign(p,p.dep);if(p.ordi)Object.assign(p,joueOrdi(p,vivants().filter(o=>o!==p).map(o=>o.avant).filter(Boolean),p.avant,porteeAu(tour)),{ok:true,et:2})}
+  function placement(){tour++;for(const p of vivants()){p.ok=false;p.et=0;p.coups=0;Object.assign(p,p.dep);if(p.ordi)Object.assign(p,joueOrdi(vivants().filter(o=>o!==p).map(o=>o.avant).filter(Boolean)),{ok:true,et:2})}
     sc.installe(vivants().map(p=>({c:p.c,v:p.v,look:p.look,...p.dep})));fin=T()+(REGLES.PILOTE+REGLES.VISE)*1000;passe('place')}
-  function tire(){if(ph!=='place')return;const l=ecarte(vivants().map(p=>({c:p.c,x:p.x,z:p.z,a:p.a,v:p.v,look:p.look,dep:p.dep}))).map(b=>({...b,x:arr(b.x),z:arr(b.z),a:arr(b.a)})),t=calculeTirs(l);tirs={l,t};
-    for(const b of l){const p=P.find(q=>q.c===b.c);p.avant=p.dep={x:b.x,z:b.z,a:b.a}}fin=T()+REGLES.FIN_TIR;passe('tir');sc.revele(l,t,c=>{const p=P.find(q=>q.c===c);if(p&&ph==='tir'){p.coups=Math.min(p.v,p.coups+1);reseau.pousse()}})}
+  function tire(){if(ph!=='place')return;const l=ecarte(vivants().map(p=>({c:p.c,x:p.x,z:p.z,a:p.a,v:p.v,look:p.look,dep:p.dep}))).map(b=>({...b,x:arr(b.x),z:arr(b.z),a:arr(b.a)})),t=calculeTirs(l,rayonAu(tour));tirs={l,t};
+    for(const b of l){const p=P.find(q=>q.c===b.c);p.avant=p.dep={x:b.x,z:b.z,a:b.a}}fin=T()+REGLES.FIN_TIR;passe('tir');sc.revele(l,t,rayonAu(tour),c=>{const p=P.find(q=>q.c===c);if(p&&ph==='tir'){p.coups=Math.min(p.v,p.coups+1);reseau.pousse()}})}
   function apres(){for(const t of tirs.t)if(t.cible>=0){const p=P.find(q=>q.c===t.cible);p.v=Math.max(0,p.v-1)}
     const V=vivants();if(V.length>1&&V.some(p=>!p.ordi))return placement();
     if(V.length>1){/* plus que des ordis : le plus en forme gagne */V.sort((a,b)=>b.v-a.v)}

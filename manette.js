@@ -3,7 +3,7 @@
 function manette(code){
   const $=i=>document.getElementById(i),tel=$('tel'),action=$('action'),socle=$('socle'),manche=$('manche');tel.hidden=false;
   const sc=creeScene($('carte'),{petit:true}),joy={x:0,y:0},T=()=>performance.now();
-  let ph='',k='',d={},moi=null,et=0,visee=null,portee=null,anneau=null,lui=null,coeurs=-1,decore=false,av=T();
+  let ph='',k='',d={},moi=null,et=0,visee=null,anneau=null,lui=null,coeurs=-1,decore=false,av=T();
   /* si le portable est tenu droit, la page est tournée d'un quart : on tourne aussi le doigt */
   const debout=()=>innerHeight>innerWidth, doigtEn=e=>debout()?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
   let dit=()=>{};const atelier=creeAtelier(doigtEn,l=>{tel.style.setProperty('--c',COULEURS[l.t][0]);if(lui)sc.bateau(0,l);envoie(true)},()=>{envoie(true);if(d.ph)recu(d)}),moiB=()=>sc.bateau(0,atelier.look);tel.style.setProperty('--c',COULEURS[atelier.look.t][0]);
@@ -20,13 +20,13 @@ function manette(code){
   /* mes cœurs, en haut ; quand j'en perds un, le portable vibre et devient rouge */
   function vie(v){const e=$('coeurs');e.hidden=v===undefined||ph==='fin';if(v===undefined||v===coeurs)return;if(v<coeurs&&ph==='tir'){navigator.vibrate?.(200);tel.classList.remove('aie');void tel.offsetWidth;tel.classList.add('aie')}coeurs=v;e.replaceChildren(...Array.from({length:REGLES.VIES},(_,i)=>{const h=document.createElement('b');h.className=i<v?'':'perdu';return h}))}
   /* ---- changement de phase ---- */
-  function phase(){ph=d.ph;k=d.k;moi=lui=null;et=0;coeurs=-1;sc.vide();for(const e of[visee,portee,anneau])e?.remove();visee=portee=anneau=null;$('chrono').hidden=ph!=='place';$('changer').hidden=ph!=='balade';action.disabled=false;tel.dataset.ph=ph;
+  function phase(){ph=d.ph;k=d.k;moi=lui=null;et=0;coeurs=-1;sc.vide();for(const e of[visee,anneau])e?.remove();visee=anneau=null;$('chrono').hidden=ph!=='place';$('changer').hidden=ph!=='balade';action.disabled=false;tel.dataset.ph=ph;
     if(ph==='balade'){consigne('Balade-toi !');anneau=sc.el('anneau');if(!decore){decore=true;atelier.ouvre()}}
     else{atelier.ferme();if(ph==='place')placer();
       else if(ph==='tir'){consigne('Regarde l’ordi !');bouton('');if(d.m)moiB().pose(...d.m)}
       else{moiB().pose(0,.5,.5).arrive();consigne(d.g?'Tu as gagné !':d.nom?d.nom+' a gagné !':'Égalité, tout le monde a coulé !');bouton('Rejouer')}}envoie(true)}
   function placer(){bouton('');if(!d.m){consigne(d.dans?'Tu as coulé. Regarde l’ordi !':'Tu joues la prochaine partie');return}
-    moi={...neuf(...d.m),avant:d.lim?{x:d.m[0],z:d.m[1]}:null};anneau=sc.el('anneau');if(moi.avant)portee=sc.el('portee');moiB().pose(moi.x,moi.z,moi.a);etape(0)}
+    moi=neuf(...d.m);anneau=sc.el('anneau');moiB().pose(moi.x,moi.z,moi.a);etape(0)}
   /* étape 0 : on pilote ; 1 : on tourne le canon ; 2 : prêt */
   function etape(n){et=n;tel.dataset.et=n;moi.vx=moi.vz=moi.w=0;if(n===1&&!visee)visee=sc.el('visee');
     consigne(['Pilote jusqu’à ta cachette','Tourne le joystick pour viser','C’est noté ! On attend les autres'][n]);bouton(['Je me cache ici','Prêt !','Changer'][n],n===2?'doux':'');envoie(true)}
@@ -38,11 +38,11 @@ function manette(code){
   function image(){requestAnimationFrame(image);const n=T(),dt=Math.min(.1,(n-av)/1000);av=n;
     if(ph==='balade'){const f=1-Math.exp(-9*dt),o=lui;if(o&&!atelier.ouvert){const x=o.x,z=o.z;o.x+=(o.tx-o.x)*f;o.z+=(o.tz-o.z)*f;o.a+=Math.atan2(Math.sin(o.ta-o.a),Math.cos(o.ta-o.a))*f;dessineMoi(o);o.q+=Math.hypot(o.x-x,o.z-z)*1.5;if(o.q>1){o.q=0;sc.sillage(o)}}}
     else if(ph==='place'&&moi){
-      if(et===0){const m=Math.ceil(dt/.02);for(let i=0;i<m;i++)avance(moi,joy,dt/m,(x,z)=>placePermise(x,z,moi.avant,d.r));moi.q+=Math.hypot(moi.vx,moi.vz)*dt*1.5;if(moi.q>1){moi.q=0;sc.sillage(moi)}if(joy.x||joy.y)envoie()}
+      if(et===0){const m=Math.ceil(dt/.02);for(let i=0;i<m;i++)avance(moi,joy,dt/m,dansEau);moi.q+=Math.hypot(moi.vx,moi.vz)*dt*1.5;if(moi.q>1){moi.q=0;sc.sillage(moi)}if(joy.x||joy.y)envoie()}
       else if(et===1){const l=Math.hypot(joy.x,joy.y);moi.roul=0;if(l>.12){const e=Math.atan2(joy.x,joy.y)-moi.a,q=Math.atan2(Math.sin(e),Math.cos(e));moi.a+=limite(q*7,-3.2,3.2)*Math.min(1,l*l+.15)*dt;envoie()}}
       dessineMoi(moi);
-      if(visee){const sx=Math.sin(moi.a),sz=Math.cos(moi.a),L=Math.max(1.2,calculeTirs([{c:0,...moi}])[0].L-.6),[X,Y]=sc.px(moi.x+sx*.95,moi.z+sz*.95,.25),[U,V]=sc.px(moi.x+sx*L,moi.z+sz*L,.25);visee.style.width=Math.hypot(U-X,V-Y)+'px';visee.style.transform=`translate(${X}px,${Y}px) rotate(${Math.atan2(V-Y,U-X)}rad)`}
-      if(portee){const[a,b]=sc.px(moi.avant.x,moi.avant.z),r=(d.r+.8)*sc.s;Object.assign(portee.style,{width:2*r+'px',height:2*r*PENTE+'px',transform:`translate(${a-r}px,${b-r*PENTE}px)`,opacity:et?0:1})}}}
+      if(visee){const sx=Math.sin(moi.a),sz=Math.cos(moi.a),L=Math.max(1.2,calculeTirs([{c:0,...moi}])[0].L-.6),[X,Y]=sc.px(moi.x+sx*.95,moi.z+sz*.95,.25),[U,V]=sc.px(moi.x+sx*L,moi.z+sz*L,.25);visee.style.setProperty('--h',2*grosseur(d.r)*sc.s+'px');visee.style.width=Math.hypot(U-X,V-Y)+'px';visee.style.transform=`translate(${X}px,${Y}px) rotate(${Math.atan2(V-Y,U-X)}rad)`}
+}}
   image();
   /* ---- le joystick : il vient sous le pouce, n'importe où sur l'écran ---- */
   let doigt=null,bx=0,by=0;
