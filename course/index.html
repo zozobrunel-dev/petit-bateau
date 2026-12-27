@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Petits bolides"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f4f1e8">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="ordi" hidden>
@@ -22,11 +22,12 @@
       <div class="choix" id="niveaux" role="group" aria-label="Niveau des voitures de l’ordi"><span>Ordis</span></div>
     </div>
     <ol id="liste"></ol>
+    <div id="tele" hidden><canvas></canvas><span></span></div>
     <div id="bas"><button id="son">Activer le son</button><button id="plein">Plein écran</button><button id="stop" hidden>Arrêter la partie</button></div>
   </aside>
   <section id="scene">
     <header><div><b id="gros" role="status"></b><span id="petit"></span></div><div id="horloge"></div></header>
-    <div id="terrain"><img id="plan" alt="Le circuit vu du dessus"><div id="voitures" class="bas"></div><canvas id="pont" hidden></canvas><div id="dessus"></div><div id="feux" hidden><i></i><i></i><i></i></div><div id="tableau" hidden></div></div>
+    <div id="terrain"><img id="plan" alt="Le circuit vu du dessus"><div id="voitures" class="bas"></div><canvas id="pont" hidden></canvas><div id="dessus"></div><canvas id="film" hidden></canvas><div id="feux" hidden><i></i><i></i><i></i></div><div id="tableau" hidden></div></div>
   </section>
 </main>
 <main id="tel" hidden>
@@ -42,6 +43,8 @@
     <div id="frein" class="pedale">Frein</div><div id="gaz" class="pedale">Gaz</div>
     <button id="quitter" aria-label="Arrêter la partie">×</button>
     <div id="mesure"></div>
+    <div id="tuto" hidden><i id="leconPas"></i><b id="leconTexte" role="status"></b><button id="passer">Passer</button></div>
+    <div id="pouce" aria-hidden="true"><i></i></div>
   </div>
   <section id="atelier" class="panneau" hidden>
     <div id="onglets" class="choix" role="group" aria-label="Ce que tu personnalises"></div>
@@ -61,7 +64,7 @@
     <div class="choix" id="tModes" role="group" aria-label="Mode de jeu"></div>
     <div class="choix" id="tCircuits" role="group" aria-label="Circuit"></div>
     <div class="choix" id="tNiveaux" role="group" aria-label="Niveau des voitures de l’ordi"><span>Ordis</span></div>
-    <div class="ligne"><button id="changer">Mon karting</button><button class="fort" id="lancer">Lancer</button></div>
+    <div class="ligne"><button id="changer">Mon karting</button><button id="revoir">Tuto</button><button class="fort" id="lancer">Lancer</button></div>
   </section>
   <section id="resultat" class="panneau" hidden><b id="rGros"></b><p id="rPetit"></p><button class="fort" id="suite"></button></section>
   <section id="sur" hidden><div><p>Arrêter la partie pour tout le monde ?</p><div class="ligne"><button id="non">Continuer</button><button class="fort" id="oui">Arrêter</button></div></div></section>
@@ -71,11 +74,11 @@
 </main>
 <p id="note" hidden></p>
 <script>
-const VERSION=2;
+const VERSION=3;
 /* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="regles.js?v=2"></script><script src="sons.js?v=2"></script><script src="peerjs.js?v=2"></script><script src="secours.js?v=2"></script><script src="reseau.js?v=2"></script><script src="jeu.js?v=2"></script>
+<script src="regles.js?v=3"></script><script src="sons.js?v=3"></script><script src="peerjs.js?v=3"></script><script src="secours.js?v=3"></script><script src="reseau.js?v=3"></script><script src="jeu.js?v=3"></script>
 </body>
 </html>

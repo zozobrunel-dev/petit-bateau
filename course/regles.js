@@ -10,7 +10,7 @@ const REGLES={
 };
 const CONDUITE={VMAX:17, ACCEL:11, FREIN:26, ARRIERE:4.5, GRAVITE:28, TOURNE:3.1};
 const LARGE=76, HAUTE=46;        /* la pièce */
-const PISTE=2.25, BORD=2.75;     /* demi-largeur de la piste, puis du vibreur jusqu'au rail */
+const PISTE=2.75, BORD=3.25;     /* demi-largeur de la piste, puis du vibreur jusqu'au rail */
 const limite=(v,a,b)=>Math.min(b,Math.max(a,v)), toile=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, mod=(a,n)=>((a%n)+n)%n;
 const ecart=a=>{a=mod(a,Math.PI*2);return a>Math.PI?a-Math.PI*2:a}, doux=t=>{t=limite(t,0,1);return t*t*(3-2*t)};
 /* un hasard qui redonne toujours la même suite pour la même graine */
@@ -45,11 +45,11 @@ function traceDessin(g,d,w,h){g.lineCap=g.lineJoin='round';for(const s of d.spli
 const CIRCUITS=[
   {nom:'Le salon',pts:[[33,40],[48,40],[62,38.7],[70,31],[71.3,19.5],[67,10.2],[57.5,8.6],[51,14.5],[44.5,20.4],[36,21.6],[28,21],[18,19.9],[10,19.6],[5.2,24.5],[6,32],[9.5,38.5],[17,41],[25,40.2]],
    relief:[[39,40,'saut',6,1.5],[70.2,14.6,'monte',26,6.15,19.4,0]],boosts:[[36.4,40,0],[71.2,23,-.9],[37,21.6,0],[7.4,35.5,.6]]},
-  {nom:'La cuisine',pts:[[28,40.5],[46,40.7],[60,41],[69,36.5],[70.5,27],[68,17],[60,13],[52.5,17.5],[51.5,26],[45,31.5],[37.5,28],[35.5,19],[29,13.5],[19,13],[17,20.5],[23,26],[20.5,33],[14.5,31],[11.5,24.5],[6.5,23.5],[4.8,30],[6.5,38],[15,41]],
-   relief:[[37,40.6,'saut',7,2],[70.4,29.5,'vagues'],[58.4,13.3,'saut',4,.8]],boosts:[[34,40.6,0],[70.4,31.8,.7],[31.5,14.8,-.5],[5,32,0]]},
-  {nom:'La chambre',pts:[[32,41],[18,41.3],[7.5,38.5],[5.5,30],[12,24.5],[20,28],[27.5,31.5],[34,26],[31.5,18],[22,16.5],[13.5,14],[14.5,6],[25,4.6],[38,6],[50,9.5],[62,9.5],[70.3,14],[71.3,23],[67.5,30.3],[58,32.6],[48,36],[41,39.8]],
+  {nom:'La cuisine',pts:[[28,40.5],[46,40.7],[60,41],[69,36.5],[70.5,27],[68,17],[60,13],[52.5,17.5],[51.5,26],[45,31.5],[37.5,28],[35.5,19],[29,13.5],[21.5,12.3],[15.7,14.6],[13.6,19.6],[16.3,24.2],[16.3,28.6],[12.4,31],[7.6,32.4],[5.2,36],[7.6,39.6],[13,41]],
+   relief:[[37,40.6,'saut',7,2],[70.4,29.5,'vagues'],[58.4,13.3,'saut',4,.8]],boosts:[[34,40.6,0],[70.4,31.8,.7],[31.5,14.8,-.5],[10,31.7,0]]},
+  {nom:'La chambre',pts:[[32,41],[18,41.3],[7.5,38.5],[5.5,30],[12,24.5],[20,28],[27.5,31.5],[34,26],[31.5,18],[22,16.9],[12.8,14.6],[12.8,7],[24,4.7],[38,6],[50,9.5],[62,9.5],[70.3,14],[71.3,23],[67.5,30.3],[58,32.6],[48,36],[41,39.8]],
    relief:[[26,41.2,'saut',5,1.2],[18.4,5,'double'],[70.9,16.5,'monte',15,3.3,6.6,0]],boosts:[[28.6,41.1,0],[33,5.2,.6],[64.4,31.4,0],[31.6,28.8,.9]]},
-  {nom:'Le garage',pts:[[17,40],[9,38],[5,30],[7,21],[13.5,14.5],[22,13],[30.5,17.6],[39,24],[47,30.2],[55,36.4],[63.5,39.6],[70.8,35],[69.5,26],[60,23.5],[58,17.5],[66,13],[63,6],[53,5.5],[46,13.5],[39,24],[32,34],[26,39]],
+  {nom:'Le garage',pts:[[17,40],[9,38],[5,30],[7,21],[13.5,14.5],[22,13],[30.5,17.6],[39,24],[47,30.2],[55,36.4],[63.5,39.6],[70.8,35],[69.6,28.2],[63.8,25.4],[59.2,22.4],[58.3,17.8],[62.2,14.6],[65.8,11.3],[64.8,6.8],[60.2,4.8],[53,5.6],[46,13.5],[39,24],[32,34],[26,39]],
    relief:[[6.2,24.5,'saut',4.5,.9],[17,13.2,'monte',17,3.9,16.4,0],[55.8,5,'vagues']],boosts:[[26,14.8,0],[42.5,18.6,.6],[12,39.2,-.6]]}
 ];
 const PAS=.5;
@@ -97,7 +97,7 @@ function roule(o,cmd,dt,c,force=1){
     /* les pneus : ils tiennent, sauf si on braque trop fort en allant vite ou en freinant. Glisser coûte de la vitesse */
     const dur=Math.abs(cmd.t)*limite(vf/V,0,1),tient=drift?2.4:cmd.f&&vf>5?2.6:9-5.2*dur*dur,av=Math.abs(vl);vl*=Math.exp(-tient*dt);vf-=Math.sign(vf)*Math.min(Math.abs(vf),av*dt*(drift?.12:.5));
     /* les plaques de boost */
-    for(const b of c.boosts)if(Math.abs(ecart((o.i-b.i)/c.n*Math.PI*2))*c.n/(Math.PI*2)*c.pas<1.2&&Math.abs(o.d-b.d)<1){if(o.turbo<.8)o.pousse=2;o.turbo=1.05}
+    for(const b of c.boosts)if(Math.abs(ecart((o.i-b.i)/c.n*Math.PI*2))*c.n/(Math.PI*2)*c.pas<1.2&&Math.abs(o.d-b.d)<1.4){if(o.turbo<.8)o.pousse=2;o.turbo=1.05}
   }
   const but=cmd.t*C.TOURNE*limite(vf/4.5,-1,1)*(1-.3*limite(vf/C.VMAX,0,1))*(drift?1.25:cmd.f&&vf>5?1.2:1);o.w+=(but-o.w)*Math.min(1,dt*(o.air?1.5:11));o.a+=o.w*dt*(o.air?.45:1);
   if(!o.air){const x=Math.cos(o.a),y=Math.sin(o.a);/* la voiture a tourné, mais son élan garde un peu l'ancienne direction */o.vx=ca*vf-sa*vl;o.vy=sa*vf+ca*vl;o.glisse=Math.abs(-o.vx*y+o.vy*x)}
@@ -117,7 +117,11 @@ function roule(o,cmd,dt,c,force=1){
   else{const chute=o.vz-C.GRAVITE*dt;if(h<avant+chute*dt-.004&&(o.vz>.5||avant-h>.25)){o.air=true;o.vz=Math.min(Math.max(0,chute),7.5);o.z=avant+o.vz*dt}else{o.vz=limite((h-avant)/dt,-12,9);o.z=h}}
   return o}
 /* deux voitures se touchent : pousse « o » loin de « p » ; chacun s'occupe de sa voiture. Rend la force du choc */
-function pousse(o,p){const dx=o.x-p.x,dy=o.y-p.y,l=Math.hypot(dx,dy),R=.98;if(l>=R||l<1e-3||Math.abs((o.z||0)-(p.z||0))>.7)return 0;const nx=dx/l,ny=dy/l,e=(R-l)*.5;o.x+=nx*e;o.y+=ny*e;const v=(o.vx-p.vx)*nx+(o.vy-p.vy)*ny;if(v<0){o.vx-=nx*v*.62;o.vy-=ny*v*.62;return-v}return 0}
+function pousse(o,p){const dx=o.x-p.x,dy=o.y-p.y,l=Math.hypot(dx,dy),R=1;if(l>=R||l<1e-3||Math.abs((o.z||0)-(p.z||0))>.7)return 0;const nx=dx/l,ny=dy/l,e=(R-l)*.5;o.x+=nx*e;o.y+=ny*e;const v=(o.vx-p.vx)*nx+(o.vy-p.vy)*ny;if(v<0){/* façon auto-tamponneuse : ça cogne fort à l'œil et à l'oreille, mais on n'est presque pas dévié */const f=Math.min(2.4,-v*.36);o.vx+=nx*f;o.vy+=ny*f;return-v}return 0}
+/* qui vient de se cogner ? L : [place, voiture]. Le même duo n'explose pas deux fois de suite. Chaque écran le calcule pour lui, rien ne passe par le réseau */
+function creeChocs(){const vus=new Map();return(L,t)=>{const R=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const[ka,a]=L[i],[kb,b]=L[j],dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy);if(l>1.06||l<1e-3||Math.abs((a.z||0)-(b.z||0))>.7)continue;const f=-((a.vx-b.vx)*dx+(a.vy-b.vy)*dy)/l,k=ka<kb?ka+'-'+kb:kb+'-'+ka;if(f<1.3||t-(vus.get(k)??-1e9)<480)continue;vus.set(k,t);R.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:((a.z||0)+(b.z||0))/2,f,a:ka,b:kb,t})}return R}}
+/* le morceau du plan filmé de près pour le ralenti de l'arrivée : [x, y, largeur, hauteur] */
+const zoneArrivee=c=>{const l=26,h=l*HAUTE/LARGE;return[limite(c.X[0]-3*Math.cos(c.A[0])-l/2,0,LARGE-l),limite(c.Y[0]-3*Math.sin(c.A[0])-h/2,0,HAUTE-h),l,h]};
 
 /* ---------- les voitures de l'ordi ---------- */
 const NIVEAUX=[['Facile',.8],['Moyen',.9],['Difficile',.985]];

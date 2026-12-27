@@ -13,6 +13,9 @@ const Son=(()=>{let C=null,S=null,N=null,muet=false;const change=[];
     compte(){note(440,440,.2,{o:'square',v:.12});note(440,440,.2,{o:'triangle',v:.3})},
     depart(){note(880,880,.7,{o:'square',v:.13});note(880,880,.7,{o:'triangle',v:.32})},
     choc(f=1){souffle(900,160,.14,{v:Math.min(.5,.12+f*.04)});note(170,70,.12,{o:'triangle',v:Math.min(.4,.1+f*.04)})},
+    /* deux kartings se cognent : une petite explosion ronde, avec des étincelles qui tintent */
+    boum(f=3,v=1){const k=v*Math.min(1,.45+f*.07);souffle(2600,140,.34,{v:.5*k,a:.004});note(150,42,.3,{o:'sine',v:.62*k,a:.004});note(300,90,.1,{o:'square',v:.1*k});[1900,2500,3100].forEach((h,i)=>note(h,h*.8,.12,{o:'triangle',v:.07*k,t:.05+i*.045}))},
+    confettis(){souffle(1200,5200,.2,{v:.3,o:'bandpass',Q:.8});note(420,1250,.12,{o:'triangle',v:.2})},
     tombe(){souffle(500,120,.12,{v:.22})},
     turbo(){souffle(500,3200,.5,{v:.34,o:'bandpass',Q:1.2,a:.04});note(180,560,.45,{o:'sawtooth',v:.1,a:.03})},
     plaque(){souffle(700,4200,.7,{v:.38,o:'bandpass',Q:1.4,a:.03});note(330,990,.32,{o:'square',v:.07});note(495,1480,.4,{o:'triangle',v:.2,t:.05})},

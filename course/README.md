@@ -19,3 +19,10 @@ La lumière est calculée une fois pour toutes, hors du jeu : `lumiereN.jpg` (so
 **Après tout changement dans `monde.js`, `voitures.js`, `rendu.js` ou les circuits, il faut les refaire**, sinon la lumière du décor ne tombe plus sur les bons points (le jeu l'écrit dans la console). Puis augmenter `VERSION` et les `?v=` dans `index.html`.
 
 Bibliothèques : three.js, PeerJS, qrcode-generator (licence MIT). Police : Barlow Condensed (licence OFL).
+
+## Version 3
+- La piste est plus large (`PISTE`, `BORD` dans `regles.js`). Si on touche à ces nombres, aux circuits ou au décor, il faut refabriquer `lumiereN.jpg`, `pointsN.webp`, `planN.webp` et `arriveeN.webp`.
+- `creeChocs` (`regles.js`) repère les chocs. Chaque écran le fait pour lui : le portable montre l'explosion, l'ordinateur aussi.
+- `arriveeN.webp` : le plan vu de près autour de la ligne, pour le ralenti de l'arrivée (`zoneArrivee`).
+- Le tuto est dans `manette.js` (`LECONS`). Il s'ouvre une seule fois par portable, puis avec le bouton « Tuto ».
+- Le bazar du salon est à la fin de `salon()` dans `monde.js` ; `BAZAR` contient les petits jouets semés par terre, toujours hors de la route.

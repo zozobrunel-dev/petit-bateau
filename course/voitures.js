@@ -35,6 +35,7 @@ const RAY=[.142,.118], ROUES=[[-.31,.285,2],[-.31,-.285,2],[.315,.29,3],[.315,-.
 const geoKart=[];
 /* simple : le même karting avec 4 fois moins de triangles, pour les autres joueurs, qu'on voit de plus loin */
 function formeKart(simple=0){if(geoKart[simple])return geoKart[simple];const k=simple?.5:1,de=n=>Math.max(5,Math.round(n*k)),cyl=(a,b,h,n=16,o=false)=>new THREE.CylinderGeometry(a,b,h,de(n),1,o),boule=(r,a=16,b=12)=>new THREE.SphereGeometry(r,de(a),de(b)),tore=(r,e,a=8,b=20,arc=Math.PI*2)=>new THREE.TorusGeometry(r,e,simple?4:a,de(b),arc),tourne=(p,n)=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),simple?14:n),boite=(x,y,z,r,n)=>simple?new THREE.BoxGeometry(x,y,z):new THREE.RoundedBoxGeometry(x,y,z,1,Math.min(r,x/2.01,y/2.01,z/2.01));
+  const bloc=(x,y,z)=>new THREE.BoxGeometry(x,y,z);/* sans arrondi : pour les tout petits détails */
   const L=creeLot(),fixe=[0,0,0,0],c=[0,0,0,1],an=[...ANT,4],PI=Math.PI,NOIR='#17181c',GRIS='#3a3d45',METAL='#c3c8d0',B='#ffffff',x=(g,k,X,Y,Z,o={})=>L.ajoute(g,k,X,Y,Z,{p:c,b:.35,...o}),f=(g,k,X,Y,Z,o={})=>L.ajoute(g,k,X,Y,Z,{p:fixe,b:.35,...o});
   /* le châssis : plancher en carbone, tubes, essieux et amortisseurs */
   f(boite(.84,.022,.36,.01),NOIR,.01,.062,0,{b:.5});for(const s of[-1,1]){f(cyl(.014,.014,.8,8),METAL,.02,.085,s*.17,{rz:PI/2,b:.9});for(let i=0;i<3;i++)f(cyl(.011,.011,.022,6),METAL,-.3+i*.3,.078,s*.13,{b:.9})}
@@ -59,11 +60,25 @@ function formeKart(simple=0){if(geoKart[simple])return geoKart[simple];const k=s
   /* le petit pilote : combinaison, gants, casque et visière */
   x(profil([[-.17,.11],[-.02,.11],[-.02,.17],[-.06,.29],[-.12,.31],[-.18,.27]],.18,.035),'#f4f2ea',0,0,0,{b:.15});x(boite(.02,.17,.06,.008),B,-.05,.21,0,{rz:.2,r:1});for(const s of[-1,1]){x(boule(.042,10,8),'#f4f2ea',-.1,.28,s*.1,{b:.15});x(cyl(.026,.022,.1,8),'#f4f2ea',-.055,.265,s*.105,{rz:1.1,b:.15});x(cyl(.022,.019,.1,8),'#f4f2ea',.02,.27,s*.08,{rz:1.7,ry:s*.4,b:.15});x(boule(.025,8,6),NOIR,.066,.285,s*.055);x(cyl(.032,.026,.2,8),'#f4f2ea',.07,.13,s*.06,{rz:1.5,b:.15});x(boite(.05,.055,.045,.014),NOIR,.18,.13,s*.06)}
   x(boule(.092,20,14),B,-.1,.4,0,{sy:1.02,r:1,b:1});x(nappe((u,v)=>{const a=(u-.5)*2.5,b=(v-.5)*.62;return[-.1+Math.cos(a)*Math.cos(b)*.0965,.408+Math.sin(b)*.0965,Math.sin(a)*Math.cos(b)*.0965]},12,4),B,0,0,0,{r:3,b:1});x(tore(.094,.008,6,24),'#f7f4ec',-.1,.4,0,{b:.7});x(boite(.09,.03,.13,.012),NOIR,-.05,.342,0,{b:.4});
+  /* le tour en caoutchouc, comme une auto-tamponneuse */
+  for(const s of[-1,1]){f(cyl(.02,.02,.31,8),'#23252b',.0,.075,s*.352,{rz:PI/2,b:.25});for(const X of[-.15,.15])f(cyl(.011,.011,.07,6),METAL,X,.075,s*.33,{rx:PI/2,b:.9})}
+  x(cyl(.024,.024,.56,8),'#23252b',-.505,.082,0,{rx:PI/2,b:.25});x(cyl(.02,.02,.56,8),'#23252b',.55,.062,0,{rx:PI/2,b:.25});
+  /* l'arceau derrière le pilote, la prise d'air du nez, l'échappement */
+  x(tore(.105,.012,6,18,PI),METAL,-.225,.33,0,{ry:PI/2,b:1});for(const s of[-1,1])x(cyl(.012,.012,.17,8),METAL,-.225,.25,s*.105,{b:1});x(boite(.03,.036,.2,.01),'#0d0e11',.523,.105,0,{b:.3});x(cyl(.03,.03,.05,12),'#8d939c',-.462,.172,-.15,{rz:1.35,b:1});x(cyl(.022,.022,.052,10),'#0d0e11',-.464,.172,-.15,{rz:1.35,b:0});
+  if(!simple){/* tout ce qu'on ne voit que de près : la grille, les vis, le harnais, les coutures du siège, le radiateur, les rétroviseurs, les freins */
+    for(let i=0;i<5;i++)x(bloc(.006,.034,.006),METAL,.54,.105,-.08+i*.04,{b:.9});for(const s of[-1,1]){for(const X of[-.13,-.03,.07,.16])x(cyl(.0075,.0075,.006,6),METAL,X,.194,s*.262,{b:1});
+      x(bloc(.012,.15,.022),'#d8362c',-.045,.235,s*.045,{rz:.22,b:.2});x(bloc(.03,.02,.03),METAL,-.038,.2,s*.03,{b:1});x(cyl(.006,.006,.07,6),METAL,.17,.27,s*.155,{rx:s*.6,b:.9});x(bloc(.022,.034,.058),NOIR,.17,.3,s*.187,{b:.7});x(carre(.044,.024),'#a9c4d6',.158,.3,s*.187,{ry:-PI/2,b:1});
+      f(cyl(.075,.075,.008,18),'#9aa0a8',-.31,.142,s*.165,{rx:PI/2,b:1});f(bloc(.045,.05,.022),'#e8b422',-.26,.165,s*.165,{b:.5});f(cyl(.06,.06,.008,16),'#9aa0a8',.315,.118,s*.205,{rx:PI/2,b:1});f(cyl(.007,.007,.17,6),METAL,.25,.1,s*.14,{rx:PI/2-.12*s,ry:.25*s,b:.9})}
+    for(let i=0;i<4;i++)x(bloc(.004,.17,.005),'#c8322b',-.232+Math.abs(i-1.5)*.012,.24,-.06+i*.04,{rz:.26,b:.2});x(bloc(.028,.055,.09),GRIS,-.222,.375,0,{b:.2});
+    x(bloc(.1,.085,.018),'#2a2d34',-.3,.2,-.2,{b:.7});for(let i=0;i<7;i++)x(bloc(.092,.004,.022),METAL,-.3,.168+i*.0105,-.2,{b:.8});x(tore(.045,.0085,6,14,PI*.9),'#1b1c20',-.3,.235,-.165,{ry:PI/2,b:.4});
+    x(cyl(.0055,.0055,.05,5),'#d8dce2',-.3,.195,-.03,{rx:PI/2,s:1.35,b:.9});x(tore(.034,.005,5,14),'#ffc800',-.3,.195,.022,{b:.6});for(const s of[-1,1])for(const Y of[.1,.14])x(cyl(.006,.006,.006,6),METAL,-.5,Y,s*.24,{rz:PI/2,b:1});
+    for(let i=0;i<4;i++)x(bloc(.07,.05,.007),NOIR,-.45,.068,-.12+i*.08,{b:.3})}
   /* les goupilles */
   for(const s of[-1,1])x(cyl(.007,.007,.06,6),METAL,.31,.23,s*.1,{b:.9}).ajoute(tore(.015,.004,4,10),METAL,.31,.25,s*.1,{p:c,b:.9});
   /* les roues : pneus lisses et ronds, jantes à 5 branches */
   for(const[X,Z,t]of ROUES){const r=RAY[t-2],l=t===2?.2:.14,p=[X,r,Z,t],s=Math.sign(Z),o={p,rx:PI/2,b:.16},w=(g,k,a={})=>L.ajoute(g,k,X,r,Z,{...o,...a}),e=l/2;
     w(tourne([[r*.62,-e*.9],[r*.86,-e],[r*.97,-e*.82],[r,-e*.5],[r,e*.5],[r*.97,e*.82],[r*.86,e],[r*.62,e*.9]],24),'#1c1d21');for(const k of simple?[0]:[-.32,0,.32])w(tourne([[r*1.002,k*l-.004],[r*1.002,k*l+.004]],24),'#0b0c0e',{b:0});
+    if(!simple){/* le dessin du pneu et son liseré de couleur */for(let i=0;i<22;i++){const a=i/22*PI*2;for(const k of[-1,1])L.ajoute(bloc(.004,.022,l*.17),'#101114',X+Math.cos(a+k*.07)*r*.997,r+Math.sin(a+k*.07)*r*.997,Z+k*l*.4,{p,rz:a,b:0})}L.ajoute(tore(r*.72,.0045,5,30),B,X,r,Z+s*e*.99,{p,r:2,b:.4})}
     /* la marque du pneu, qui montre que ça tourne */for(let i=0;i<3;i++){const a=i*2.094;L.ajoute(boite(.045,.012,.004,.002),'#e9e6da',X+Math.cos(a)*r*.77,r+Math.sin(a)*r*.77,Z+s*e*1.0,{p,rz:a+PI/2,b:.1})}
     w(cyl(r*.63,r*.63,l*.8,20,true),B,{r:2,b:.9});w(tore(r*.62,.009,6,24),B,{rx:0,r:2,b:1});L.ajoute(tore(r*.62,.009,6,24),B,X,r,Z+s*e*.86,{p,r:2,b:1});L.ajoute(cyl(r*.6,r*.6,.01,18),'#24262c',X,r,Z+s*e*.3,{p,rx:PI/2,b:.4});for(let i=0;i<5;i++){const a=i*PI*.4;L.ajoute(boite(r*.52,.026,.022,.006),B,X+Math.cos(a)*r*.33,r+Math.sin(a)*r*.33,Z+s*e*.68,{p,rz:a,r:2,b:1})}L.ajoute(cyl(.022,.022,.03,8),METAL,X,r,Z+s*e*.8,{p,rx:PI/2,b:1})}
   /* l'antenne souple */
