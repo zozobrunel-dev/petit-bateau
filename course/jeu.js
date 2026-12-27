@@ -4,4 +4,4 @@ const appli=navigator.standalone===true||matchMedia('(display-mode:standalone),(
 /* ouvert avec l'icône : le dernier code tapé passe avant celui de l'icône */
 if(appli&&portable)try{code=propre(localStorage.getItem('course-dernier'))||code}catch{}
 const charge=(l,f)=>l.length?(()=>{const s=document.createElement('script');s.src=l[0]+'?v='+VERSION;s.onload=()=>charge(l.slice(1),f);document.body.append(s)})():f();
-code||portable?charge(['three.js','voitures.js','monde.js','manette.js'],()=>manette(code,appli)):charge(['qrcode.js','hote.js'],()=>hote())}
+code||portable?charge(['three.js','matieres.js','voitures.js','rendu.js','monde.js','vue.js','manette.js'],()=>manette(code,appli)):charge(['qrcode.js','hote.js'],()=>hote())}

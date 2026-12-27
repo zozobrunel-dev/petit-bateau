@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>Petits bolides</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="description" content="Des courses de voitures télécommandées dans les pièces de la maison, de 1 à 6 joueurs avec les portables.">
+<meta name="description" content="Des courses de kartings télécommandés dans les pièces de la maison, de 1 à 6 joueurs avec les portables.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Petits bolides"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f4f1e8">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="ordi" hidden>
@@ -26,13 +26,14 @@
   </aside>
   <section id="scene">
     <header><div><b id="gros" role="status"></b><span id="petit"></span></div><div id="horloge"></div></header>
-    <div id="terrain"><canvas id="plan"></canvas><canvas id="voitures" aria-label="Le circuit vu du dessus, avec les voitures"></canvas><div id="feux" hidden><i></i><i></i><i></i></div><div id="tableau" hidden></div></div>
+    <div id="terrain"><img id="plan" alt="Le circuit vu du dessus"><div id="voitures" class="bas"></div><canvas id="pont" hidden></canvas><div id="dessus"></div><div id="feux" hidden><i></i><i></i><i></i></div><div id="tableau" hidden></div></div>
   </section>
 </main>
 <main id="tel" hidden>
   <canvas id="vue"></canvas>
   <div id="jeu" hidden>
     <div id="rang"><b></b><span></span></div>
+    <svg id="carte" viewBox="0 0 76 46" aria-hidden="true"><path/><path/><g></g></svg>
     <div id="infos"><b id="tour"></b><span id="chrono"></span><span id="dernier"></span></div>
     <div id="alerte" role="status"></div>
     <div id="compte" role="status"></div>
@@ -40,11 +41,18 @@
     <div id="manche" hidden><i></i></div>
     <div id="frein" class="pedale">Frein</div><div id="gaz" class="pedale">Gaz</div>
     <button id="quitter" aria-label="Arrêter la partie">×</button>
+    <div id="mesure"></div>
   </div>
   <section id="atelier" class="panneau" hidden>
-    <div id="formes" role="group" aria-label="Forme de la voiture"></div>
-    <div id="couleurs" role="group" aria-label="Couleur de la voiture"></div>
-    <div id="commandes" class="choix" role="group" aria-label="Façon de conduire"></div>
+    <div id="onglets" class="choix" role="group" aria-label="Ce que tu personnalises"></div>
+    <div id="couleurs" class="page" role="group" aria-label="Couleur de la carrosserie"></div>
+    <div id="jantes" class="page" role="group" aria-label="Couleur des jantes" hidden></div>
+    <div id="vitres" class="page" role="group" aria-label="Couleur de la vitre et de la visière" hidden></div>
+    <div id="tags" class="page" hidden>
+      <div id="motifs" role="group" aria-label="Motif"></div>
+      <div id="table"><canvas id="papier" width="512" height="256" aria-label="Dessine ton tag au doigt"></canvas><div id="traits" role="group" aria-label="Trait"></div></div>
+      <div id="feutres" role="group" aria-label="Feutre"></div>
+    </div>
     <p id="avis" role="status"></p>
     <button class="fort" id="pret">C’est prêt !</button>
   </section>
@@ -53,7 +61,7 @@
     <div class="choix" id="tModes" role="group" aria-label="Mode de jeu"></div>
     <div class="choix" id="tCircuits" role="group" aria-label="Circuit"></div>
     <div class="choix" id="tNiveaux" role="group" aria-label="Niveau des voitures de l’ordi"><span>Ordis</span></div>
-    <div class="ligne"><button id="changer">Ma voiture</button><button class="fort" id="lancer">Lancer</button></div>
+    <div class="ligne"><button id="changer">Mon karting</button><button class="fort" id="lancer">Lancer</button></div>
   </section>
   <section id="resultat" class="panneau" hidden><b id="rGros"></b><p id="rPetit"></p><button class="fort" id="suite"></button></section>
   <section id="sur" hidden><div><p>Arrêter la partie pour tout le monde ?</p><div class="ligne"><button id="non">Continuer</button><button class="fort" id="oui">Arrêter</button></div></div></section>
@@ -63,11 +71,11 @@
 </main>
 <p id="note" hidden></p>
 <script>
-const VERSION=1;
+const VERSION=2;
 /* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="regles.js?v=1"></script><script src="sons.js?v=1"></script><script src="peerjs.js?v=1"></script><script src="secours.js?v=1"></script><script src="reseau.js?v=1"></script><script src="jeu.js?v=1"></script>
+<script src="regles.js?v=2"></script><script src="sons.js?v=2"></script><script src="peerjs.js?v=2"></script><script src="secours.js?v=2"></script><script src="reseau.js?v=2"></script><script src="jeu.js?v=2"></script>
 </body>
 </html>

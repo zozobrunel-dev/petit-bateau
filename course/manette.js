@@ -6,28 +6,44 @@ function manette(code,appli){
   const demande=t=>{met('tapeTexte',t);$('tape').hidden=false};M('ok','click',()=>{const c=$('saisie').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length<4)return met('tapeTexte','Le code est écrit sous le QR code de l’ordinateur');ecrit('course-dernier',c);location.href=location.pathname+'?c='+c});
   if(!code){demande('Tape le code écrit sous le QR code de l’ordinateur');return}
   let vue=null;try{vue=creeVue($('vue'))}catch(e){met('etat','Ce navigateur bloque la 3D. Essaie avec Safari ou Chrome.');return}
-  const look=propreLook((()=>{try{return JSON.parse(lit('course-look'))}catch{return null}})())||{f:Math.random()*6|0,t:Math.random()*8|0};let conduite=lit('course-conduite')==='pencher'?1:0;
+  const look=propreLook((()=>{try{return JSON.parse(lit('course-look'))}catch{return null}})())||{t:Math.random()*8|0,j:Math.random()*8|0,v:Math.random()*8|0,m:Math.random()*7|0,d:''};
   let d={},ph='',k='',pret=false,ver='',essai=0,action=null,na=Math.random()*1e6|0,pris=[];
   /* la course en cours */
-  let c=null,o=null,depart=0,mode=0,tour=0,tTour=0,fini=0,dernierTour=null,meilleur=0,acc=0,moi=0,niveau=1;const cmd={t:0,g:0,f:0};
-  const dit=ouvreManette(code,(e,m)=>{if(m)recoit(m);if(e==='ok')$('tape').hidden=true;met('etat',{ok:'',plein:'Il y a déjà 6 joueurs',cherche:'Je cherche l’ordinateur…',absent:'L’ordinateur ne répond pas',bloque:'Ce réseau bloque le jeu'}[e]);if(e==='absent'&&$('tape').hidden&&T()-essai>20000){essai=T();demande('Je ne trouve pas l’ordinateur. Ouvre le jeu dessus, ou tape son code')}});
+  let c=null,o=null,depart=0,mode=0,tour=0,tTour=0,fini=0,dernierTour=null,meilleur=0,acc=0,moi=0,niveau=1,num=-1,looks=[],trace=null;const cmd={t:0,g:0,f:0};
+  const H=creeHorloge(),S=[],F={x:0,y:0,z:0,a:0,i:0,d:0,w:0,v:0,air:false},dit=ouvreManette(code,(e,m,al)=>{if(m){if(m.h&&al!==null&&al<3000)H.note(m.h,Math.max(0,al),T());recoit(m)}if(e==='ok')$('tape').hidden=true;met('etat',{ok:'',plein:'Il y a déjà 6 joueurs',cherche:'Je cherche l’ordinateur…',absent:'L’ordinateur ne répond pas',bloque:'Ce réseau bloque le jeu'}[e]);if(e==='absent'&&$('tape').hidden&&T()-essai>20000){essai=T();demande('Je ne trouve pas l’ordinateur. Ouvre le jeu dessus, ou tape son code')}});
   const agis=(n,v=0)=>{action=[++na,n,v,T()];Son.tape();envoie(true)}, arr=n=>Math.round(n*100)/100;
-  function envoie(vite){const m={at:pret?0:1,l:[look.f,look.t],v:ver};if(action){if(T()-action[3]<2500)m.ac=action.slice(0,3);else action=null}
-    if(o&&ph==='course'){m.p=[arr(o.x),arr(o.y),arr(o.a%6.2832),arr(o.vx),arr(o.vy),arr(o.z),arr(o.i)];m.ct=tour>0||mode===0?arr(chrono()):-1;if(fini)m.fi=fini;if(dernierTour)m.dt=dernierTour}dit(m,vite)}
+  function envoie(vite){const m={at:pret?0:1,v:ver};/* le look ne part que si l'ordinateur ne l'a pas encore */if(d.lk!==cleLook(look))m.l=look;if(action){if(T()-action[3]<2500)m.ac=action.slice(0,3);else action=null}
+    if(o&&ph==='course'){m.p=releve(o,c,H.heure(T()));m.ct=tour>0||mode===0?arr(chrono()):-1;if(fini)m.fi=fini;if(dernierTour)m.dt=dernierTour}dit(m,vite)}
   const chrono=()=>mode?(tour>0?(T()-tTour)/1000:0):Math.max(0,(T()-depart)/1000);
   function recoit(m){if(!m.ph)return;d=m;
-    if(m.pk&&m.pk.v!==ver){const p=m.pk;mode=p.mode;niveau=p.niveau;vue.charge(p.num);c=vue.piece.c;moi=p.moi;vue.voitures(p.J.map(l=>propreLook({f:l[0],t:l[1]})),moi);vue.fantome(p.F?propreLook({f:p.F[0],t:p.F[1]}):null);const[x,y,a,i,vx,vy]=p.o;o={x,y,a,vx,vy,z:auSol(c,i),vz:0,i,d:0,w:0,air:false,choc:0,glisse:0,tombe:0,style:.3};[o.i,o.d]=repere(c,x,y,i);tour=Math.max(0,Math.floor(i/c.n)+1);fini=0;dernierTour=null;meilleur=0;depart=T()+p.reste;tTour=T();ver=p.v;compteVu=9;leve();vue.place(m.J,m.F);vue.chauffe();met('dernier','');envoie(true)}
-    else if(m.reste>0)depart=Math.min(depart,T()+m.reste);
+    if(m.pk&&m.pk.v!==ver){const p=m.pk;mode=p.mode;niveau=p.niveau;if(num!==p.num){num=p.num;c=creeCircuit(num);dessineCarte()}vue.charge(num);moi=p.moi;looks=p.J.map(l=>propreLook(l));vue.voitures(looks,moi);trace=p.F?(p.F.tr?ouvreTrace(p.F.tr):trace):null;vue.fantome(p.F?propreLook(p.F):null);S.length=0;p.J.forEach((_,i)=>{if(i!==moi)S.push([i,creeSuiveur()])});
+      const r=p.o,q=mod(Math.round(r[1]),c.n),i=r[1],k=(X,o2)=>X[q]+o2*r[2];o={x:c.X[q]-Math.sin(c.A[q])*r[2]+Math.cos(c.A[q])*(i-Math.round(i))*c.pas,y:c.Y[q]+Math.cos(c.A[q])*r[2]+Math.sin(c.A[q])*(i-Math.round(i))*c.pas,a:c.A[q]+r[3],vx:Math.cos(c.A[q])*r[4],vy:Math.sin(c.A[q])*r[4],z:auSol(c,i),vz:0,i,d:r[2],w:0,air:false,choc:0,glisse:0,tombe:0,turbo:0,derive:0,style:.3};
+      tour=Math.max(0,Math.floor(i/c.n)+1);fini=0;dernierTour=null;meilleur=0;depart=T()+p.reste;tTour=T();ver=p.v;compteVu=9;leve();met('dernier','');envoie(true)}
+    if(m.J&&m.v2===ver)for(const[k,...q]of m.J){const e=S.find(x=>x[0]===k);if(e&&bonReleve(q)){e[1].recoit(q);e[2]=T()}}
+    if(m.reste>0)depart=Math.min(depart,T()+m.reste);if(m.sv>=0)vue.prepare(m.sv);
     if(m.k!==k){k=m.k;const av=ph;ph=m.ph;$('sur').hidden=true;if(ph==='salon'){ver='';if(!pret)$('atelier').hidden=false}else if(m.dans){$('atelier').hidden=true}if(ph!=='course'){Son.silence();leve()}else try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
       if(ph==='resultat'&&av==='course'&&m.moi)Son[m.moi[0]===1?'victoire':'arrive']()}
     if(ph==='salon'&&(m.pris||[]).join()!==pris.join()){pris=m.pris||[];majAtelier()}if(m.conflit&&pret){pret=false;$('atelier').hidden=false;majAtelier()}
-    if(ph==='course')vue.place(m.J,m.F);affiche()}
-  /* ---- l'atelier ---- */
-  const bouton=(par,nom,f,cl='')=>{const b=document.createElement('button');b.className=cl;b.addEventListener('click',f);$(par).append(b);if(cl==='rond')b.setAttribute('aria-label',nom);else b.textContent=nom;return b}, choisi=(L,n)=>L.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
-  const bF=FORMES.map((n,i)=>bouton('formes',n,()=>{look.f=i;Son.tape();majAtelier()})),bC=COULEURS.map(([q,n],i)=>{const b=bouton('couleurs',n,()=>{if(pris.includes(i))return met('avis',n+' est déjà pris');look.t=i;met('avis','');Son.tape();majAtelier()},'rond');b.style.background=q;return b});
-  const bM=['Joystick','Pencher le portable'].map((n,i)=>bouton('commandes',n,()=>{conduite=i;if(i)permission();ecrit('course-conduite',i?'pencher':'joystick');majAtelier()}));
-  function majAtelier(){if(!pret&&pris.includes(look.t)){const n=COULEURS[look.t][1];for(let i=1;i<10;i++){const t=(look.t+i)%10;if(!pris.includes(t)){look.t=t;break}}met('avis',n+' est déjà pris')}choisi(bF,look.f);choisi(bC,look.t);choisi(bM,conduite);bC.forEach((b,i)=>b.classList.toggle('pris',pris.includes(i)));ecrit('course-look',JSON.stringify(look));$('jeu').classList.toggle('penche',!!conduite)}
-  M('pret','click',()=>{if(pris.includes(look.t))return majAtelier();plein();if(conduite)permission();pret=true;$('atelier').hidden=true;Son.tape();envoie(true);affiche();if(iphone&&!appli&&!lit('course-astuce'))astuce()});
+    affiche()}
+  /* ---- l'atelier : quatre onglets, et le karting qui tourne à côté ---- */
+  const bouton=(par,nom,f,cl='')=>{const b=document.createElement('button');b.className=cl;b.addEventListener('click',f);$(par).append(b);if(cl.startsWith('rond'))b.setAttribute('aria-label',nom);else b.textContent=nom;return b}, choisi=(L,n)=>L.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  const PAGES=['couleurs','jantes','vitres','tags'];let page=0,feutre=1,taille=1,trait='',doigtD=null,dernierP=null;
+  const bO=['Carrosserie','Jantes','Vitres','Tags'].map((n,i)=>bouton('onglets',n,()=>{page=i;Son.tape();majAtelier()}));
+  const ronds=(par,L,f)=>L.map(([q,n],i)=>{const b=bouton(par,n,()=>f(i,n),'rond');b.style.background=q;return b});
+  const bC=ronds('couleurs',COULEURS,(i,n)=>{if(pris.includes(i))return met('avis',n+' est déjà pris');look.t=i;met('avis','');Son.tape();majAtelier()}),bJ=ronds('jantes',JANTES,i=>{look.j=i;Son.tape();majAtelier()}),bV=ronds('vitres',VITRES,i=>{look.v=i;Son.tape();majAtelier()});
+  const bM=MOTIFS.map((n,i)=>{const b=bouton('motifs',n,()=>{look.m=i;Son.tape();majAtelier()});b.textContent='';b.setAttribute('aria-label',n);b.append(toile(96,48));return b});
+  const bF=FEUTRES.map((q,i)=>{const b=bouton('feutres',NOMS_FEUTRES[i],()=>{feutre=i;outils()},'rond');b.style.background=q;return b}),bT=TRAITS.map((q,i)=>{const b=bouton('traits',['Trait fin','Trait moyen','Gros trait'][i],()=>{taille=i;outils()});b.setAttribute('aria-label',b.textContent);b.textContent='';const r=document.createElement('i');r.style.width=r.style.height=q*1.8+3+'px';b.append(r);return b});
+  bouton('traits','Annuler',()=>{look.d=look.d.split('.').slice(0,-1).join('.');majAtelier()});bouton('traits','Effacer',()=>{look.d='';majAtelier()});
+  const outils=()=>{choisi(bF,feutre);choisi(bT,taille)},papier=$('papier'),pg=papier.getContext('2d'),feuille=()=>peins(pg,{...look,d:[look.d,trait].filter(Boolean).join('.')},512);
+  function majAtelier(){if(!pret&&pris.includes(look.t)){const n=COULEURS[look.t][1];for(let i=1;i<10;i++){const t=(look.t+i)%10;if(!pris.includes(t)){look.t=t;break}}met('avis',n+' est déjà pris')}choisi(bO,page);PAGES.forEach((p,i)=>{$(p).hidden=i!==page});choisi(bC,look.t);choisi(bJ,look.j);choisi(bV,look.v);choisi(bM,look.m);bC.forEach((b,i)=>b.classList.toggle('pris',pris.includes(i)));bM.forEach((b,i)=>peins(b.firstChild.getContext('2d'),{t:look.t,m:i,d:''},96));feuille();ecrit('course-look',JSON.stringify(look))}
+  /* le dessin au doigt : 64 cases sur 64, deux lettres par point */
+  const surPapier=e=>{const[x,y]=doigt(e);let a=0,b=0;for(let q=papier;q&&q!==$('tel');q=q.offsetParent){a+=q.offsetLeft-q.scrollLeft;b+=q.offsetTop-q.scrollTop}return[(x-a)/papier.offsetWidth,(y-b)/papier.offsetHeight].map(v=>limite(Math.floor(v*64),0,63))},point=p=>{trait+=LETTRES[p[0]]+LETTRES[p[1]];dernierP=p;feuille()};
+  papier.addEventListener('pointerdown',e=>{if(doigtD!==null)return;if(look.d.length>DESSIN_MAX-60)return met('avis','La feuille est pleine : efface un trait');doigtD=e.pointerId;try{papier.setPointerCapture(doigtD)}catch{}trait=`${feutre}${taille}`;point(surPapier(e))});
+  papier.addEventListener('pointermove',e=>{if(e.pointerId!==doigtD)return;const p=surPapier(e);if(Math.hypot(p[0]-dernierP[0],p[1]-dernierP[1])>=2&&look.d.length+trait.length<DESSIN_MAX-4)point(p)});
+  for(const n of['pointerup','pointercancel'])papier.addEventListener(n,e=>{if(e.pointerId!==doigtD)return;doigtD=null;look.d=[look.d,trait].filter(Boolean).join('.');trait='';majAtelier()});outils();
+  /* tourner le karting au doigt */
+  let angle=0,tire=null;M('vue','pointerdown',e=>{tire=[e.pointerId,doigt(e)[0]]});M('vue','pointermove',e=>{if(tire?.[0]!==e.pointerId)return;const x=doigt(e)[0];angle+=(x-tire[1])*.012;tire[1]=x});for(const n of['pointerup','pointercancel'])M('vue',n,()=>{tire=null});
+  M('pret','click',()=>{if(pris.includes(look.t))return majAtelier();plein();pret=true;$('atelier').hidden=true;Son.tape();envoie(true);affiche();if(iphone&&!appli&&!lit('course-astuce'))astuce()});
   function astuce(){met('astuceTexte','Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite le jeu avec son icône : il n’y a plus de barres, et il retrouve ton ordinateur tout seul.');$('astuce').hidden=false}
   M('compris','click',()=>{ecrit('course-astuce','1');$('astuce').hidden=true});
   /* ---- le salon ---- */
@@ -42,38 +58,42 @@ function manette(code,appli){
   let volant=null,jx=0;const pied=new Map(),manche=$('manche'),touches={};
   function leve(){volant=null;jx=0;pied.clear();manche.hidden=true;pedales()}
   const pedales=()=>{let g=0,f=0;for(const p of pied.values())p?g=1:f=1;cmd.g=g||touches.ArrowUp?1:0;cmd.f=f||touches.ArrowDown?1:0;$('gaz').classList.toggle('bas',!!cmd.g);$('frein').classList.toggle('bas',!!cmd.f)};
-  const quelle=e=>{const[x]=doigt(e),r=$('jeu').clientWidth;return conduite?x>r/2:x>r-Math.max(150,r*.2)};
+  const quelle=e=>{const[x]=doigt(e),r=$('jeu').clientWidth;return x>r-Math.max(150,r*.2)};
   for(const z of['zoneG','zoneD']){const pris=e=>{try{$(z).setPointerCapture(e.pointerId)}catch{}};
-    M(z,'pointerdown',e=>{pris(e);if(z==='zoneG'&&!conduite){if(volant)return;const[x,y]=doigt(e);volant={id:e.pointerId,x};manche.style.left=x+'px';manche.style.top=y+'px';manche.firstChild.style.transform='';manche.hidden=false}else{pied.set(e.pointerId,quelle(e));pedales()}});
-    M(z,'pointermove',e=>{if(volant?.id===e.pointerId){const[x]=doigt(e);let q=(x-volant.x)/58;/* le centre suit le pouce s'il va trop loin */if(Math.abs(q)>1.25){volant.x=x-Math.sign(q)*58*1.25;manche.style.left=volant.x+'px'}q=limite(q,-1,1);jx=q;manche.firstChild.style.transform=`translate(${q*44}px,0)`}else if(pied.has(e.pointerId)&&!conduite){pied.set(e.pointerId,quelle(e));pedales()}});
+    M(z,'pointerdown',e=>{pris(e);if(z==='zoneG'){if(volant)return;const[x,y]=doigt(e);volant={id:e.pointerId,x};manche.style.left=x+'px';manche.style.top=y+'px';manche.firstChild.style.transform='';manche.hidden=false}else{pied.set(e.pointerId,quelle(e));pedales()}});
+    M(z,'pointermove',e=>{if(volant?.id===e.pointerId){const[x]=doigt(e);let q=(x-volant.x)/58;/* le centre suit le pouce s'il va trop loin */if(Math.abs(q)>1.25){volant.x=x-Math.sign(q)*58*1.25;manche.style.left=volant.x+'px'}q=limite(q,-1,1);jx=q;manche.firstChild.style.transform=`translate(${q*44}px,0)`}else if(pied.has(e.pointerId)){pied.set(e.pointerId,quelle(e));pedales()}});
     const lache=e=>{if(volant?.id===e.pointerId){volant=null;jx=0;manche.hidden=true}else if(pied.delete(e.pointerId))pedales()};for(const n of['pointerup','pointercancel','lostpointercapture'])M(z,n,lache)}
   addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'){touches[e.key]=1;pedales()}});addEventListener('keyup',e=>{delete touches[e.key];pedales()});addEventListener('blur',()=>{for(const i in touches)delete touches[i];leve()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){leve();Son.silence()}});document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest?.('.panneau'))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
-  /* ---- pencher : on lit où est le haut, et on compare avec le portable tenu à l'horizontale ---- */
-  let penche=0,capte=0,ecoute=false;
-  function incline(e){if(e.beta===null||e.gamma===null)return;capte=T();const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,x=-Math.cos(b)*Math.sin(g),y=Math.sin(b),l=Math.hypot(x,y);if(l<.18)return;/* posé à plat : on garde la dernière valeur */
-    const a=Math.atan2(x,y)*180/Math.PI;let q=(a>=0?90:-90)-a;q=limite(q/30,-1,1)*Math.min(1,l/.35);penche=Math.abs(q)<.04?0:q}
-  function permission(){const ok=()=>{if(!ecoute){ecoute=true;addEventListener('deviceorientation',incline)}};const D=window.DeviceOrientationEvent;if(!D)return met('avis','Ce portable ne sait pas dire s’il penche');if(typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r==='granted')ok();else{conduite=0;majAtelier();met('avis','Le portable refuse : on garde le joystick')}}).catch(()=>{conduite=0;majAtelier()});else ok()}
+  /* ---- la petite carte : le circuit et tout le monde dessus ---- */
+  const carte=$('carte'),[ch1,ch2,pions]=carte.children;let cercles=[];
+  function dessineCarte(){let q='';for(let i=0;i<c.n;i+=3)q+=(i?'L':'M')+c.X[i].toFixed(1)+' '+c.Y[i].toFixed(1);ch1.setAttribute('d',q+'Z');ch2.setAttribute('d',q+'Z')}
+  function pion(k,l,moi2){const e=cercles[k]??=(()=>{const e=document.createElementNS('http://www.w3.org/2000/svg','circle');pions.append(e);return e})();e.setAttribute('r',moi2?2.9:2.1);e.setAttribute('fill',l);e.setAttribute('stroke',moi2?'#fff':'#17181c');e.setAttribute('stroke-width',moi2?1.1:.5);return e}
   /* ---- conduire ---- */
-  let compteVu=9,vAv=0,secoursJ=0,sensMal=0;
-  function roulons(dt){const t=T(),r=(depart-t)/1000;
+  let compteVu=9,vAv=0,sensMal=0,tHud=0,tSon=0,charge=0,pions6='';
+  function roulons(dt){const t=T(),r=(depart-t)/1000,h=H.heure(t);
     /* 3, 2, 1, partez */
-    const n=Math.ceil(r);if(n!==compteVu){compteVu=n;if(n>0&&n<4)Son.compte();if(n===0)Son.depart()}met('compte',r>3?'':n>0?String(n):r>-1?'Partez !':'');$('compte').classList.toggle('go',n<=0);
-    /* pas d'inclinaison reçue : on passe au joystick, pour pouvoir jouer quand même */
-    if(conduite&&r<1.5&&t-capte>3000){conduite=0;secoursJ=t+4000;leve();$('jeu').classList.remove('penche');choisi(bM,0)}
-    const kx=(touches.ArrowRight?1:0)-(touches.ArrowLeft?1:0),brut=kx||(conduite?penche:jx),but=Math.sign(brut)*Math.pow(Math.abs(brut),conduite?1.15:1.35);cmd.t+=(but-cmd.t)*Math.min(1,dt*18);
-    let u=cmd;if(fini)u=pilote(o,c,0,[],0);if(r>0)u={t:cmd.t,g:0,f:0};else{const N=Math.max(1,Math.ceil(dt*60-.05)),h=dt/N,i0=o.i;let choc=0;for(let i=0;i<N;i++){roule(o,u,h,c,fini?.6:1);choc=Math.max(choc,o.choc)}
-      if(!mode)for(const e of vue.listeAutres())choc=Math.max(choc,pousse(o,e));if(choc>1.5){vue.choc(choc);Son.choc(choc);if(choc>4)navigator.vibrate?.(35)}if(o.tombe>3)Son.tombe();
+    const n=Math.ceil(r);if(n!==compteVu){compteVu=n;if(n>0&&n<4)Son.compte();if(n===0)Son.depart();met('compte',r>3?'':n>0?String(n):r>-1?'Partez !':'');$('compte').classList.toggle('go',n<=0)}
+    const kx=(touches.ArrowRight?1:0)-(touches.ArrowLeft?1:0),brut=kx||jx,but=Math.sign(brut)*Math.pow(Math.abs(brut),1.35);cmd.t+=(but-cmd.t)*Math.min(1,dt*18);
+    for(const e of S)if(T()-e[2]<2500)e[1].avance(dt,c,h);else e[1].oublie();
+    let u=cmd,pousse2=0;if(fini)u=pilote(o,c,0,[],0);if(r>0)u={t:cmd.t,g:0,f:0};else{const N=Math.max(1,Math.ceil(dt*60-.05)),p=dt/N,i0=o.i,air=o.air;let choc=0,tombe=0;o.pousse=0;for(let i=0;i<N;i++){roule(o,u,p,c,fini?.6:1);choc=Math.max(choc,o.choc);tombe=Math.max(tombe,o.tombe)}pousse2=o.pousse;
+      if(!mode)for(const[,e]of S)if(e.vu)choc=Math.max(choc,pousse(o,e));if(choc>1.5){vue.choc(choc,o.x,o.y,o.z);Son.choc(choc);if(choc>4)navigator.vibrate?.(35)}if(o.tombe>3){Son.tombe();if(o.tombe>8)navigator.vibrate?.(25)}
+      if(pousse2){Son[pousse2>1?'plaque':'turbo']();navigator.vibrate?.(pousse2>1?40:20)}if(o.air&&!air&&o.vz>2)Son.saute();/* le drift est chargé : un petit son */if(o.derive>.55&&charge<=.55)Son.charge();charge=o.derive;
       /* la ligne d'arrivée : l'instant exact, entre deux images */
       const q=Math.floor(o.i/c.n)+1;if(q>tour&&!fini){const f=(o.i-(q-1)*c.n)/Math.max(.01,o.i-i0),quand=t-limite(f,0,1)*dt*1000;if(tour>0){const s=arr3((quand-tTour)/1000);dernierTour=[tour,s];if(!meilleur||s<meilleur)meilleur=s;met('dernier',mode?`Dernier tour ${temps(s)}`:temps(s));q>REGLES.TOURS&&!mode?0:Son.tour()}tour=q;tTour=quand;if(!mode&&q>REGLES.TOURS){fini=arr3((quand-depart)/1000);Son.arrive();navigator.vibrate?.([60,60,120]);envoie(true)}else envoie(true)}
       const a=Math.cos(o.a-c.A[mod(Math.round(o.i),c.n)]);sensMal=a<-.3&&o.vx*Math.cos(o.a)+o.vy*Math.sin(o.a)>1?sensMal+dt:0}
-    const v=Math.hypot(o.vx,o.vy);acc+=((v-vAv)/Math.max(dt,.004)-acc)*Math.min(1,dt*10);vAv=v;Son.moteur(v,r>0?cmd.g*.8:u.g,o.air?0:o.glisse);vue.jeu(o,u,dt,limite(acc,-25,15));
-    met($('rang').children[0],mode?'':rangTexte(d.rg||1));met($('rang').children[1],mode?'':'sur '+(d.nb||6));met('tour',mode?(tour?`Tour ${tour}`:'Lance-toi !'):`Tour ${limite(tour,1,REGLES.TOURS)}/${REGLES.TOURS}`);met('chrono',temps(fini||chrono()));
-    met('alerte',sensMal>.7?'Demi-tour !':fini?(d.fin?`Arrivé ${rangTexte(d.fin)}`:'Arrivé !'):t<secoursJ?'Le portable ne penche pas : joystick !':d.fr>=0?`Plus que ${d.fr} s`:mode&&d.rec?`Record à battre : ${temps(d.rec)}`:'')}
+    const v=Math.hypot(o.vx,o.vy);acc+=((v-vAv)/Math.max(dt,.004)-acc)*Math.min(1,dt*10);vAv=v;if(t-tSon>75){tSon=t;Son.moteur(v,r>0?cmd.g*.8:u.g,o.air?0:Math.max(o.glisse,o.derive>.05?4.5:0))}
+    vue.jeu(o,u,dt,limite(acc,-25,15),S,mode?fantome():null);
+    /* les textes : dix fois par seconde suffisent, et le portable respire */
+    if(t-tHud<95)return;tHud=t;met($('rang').children[0],mode?'':rangTexte(d.rg||1));met($('rang').children[1],mode?'':'sur '+(d.nb||6));met('tour',mode?(tour?`Tour ${tour}`:'Lance-toi !'):`Tour ${limite(tour,1,REGLES.TOURS)}/${REGLES.TOURS}`);met('chrono',temps(fini||chrono()));
+    met('alerte',!vue.prete?'La pièce arrive…':sensMal>.7?'Demi-tour !':fini?(d.fin?`Arrivé ${rangTexte(d.fin)}`:'Arrivé !'):d.fr>=0?`Plus que ${d.fr} s`:mode&&d.rec?`Record à battre : ${temps(d.rec)}`:'');met('mesure',vue.ips+' i/s · '+Math.round(H.retard)+' ms');
+    const L=S.filter(e=>e[1].vu),q=L.map(e=>e[0]).join()+moi+ver;if(q!==pions6){pions6=q;pions.replaceChildren();cercles=[];for(const[k]of L)pion(k,COULEURS[looks[k].t][0]);pion(moi,COULEURS[looks[moi].t][0],1)}for(const[k,e]of L){cercles[k].setAttribute('cx',e.x.toFixed(1));cercles[k].setAttribute('cy',e.y.toFixed(1))}cercles[moi].setAttribute('cx',o.x.toFixed(1));cercles[moi].setAttribute('cy',o.y.toFixed(1))}
+  /* le fantôme du record : son tour entier est arrivé avec la course, on le rejoue sur mon chrono */
+  function fantome(){const L=trace;if(!L||tour<1)return null;const t=(T()-tTour)/1000;let a=0,b=L.length-1;if(b<1||t>=L[b][0])return null;while(b-a>1){const m=a+b>>1;L[m][0]<=t?a=m:b=m}const A=L[a],B=L[b],q=limite((t-A[0])/(B[0]-A[0]),0,1),i=repere(c,A[1],A[2],F.i,c.n>>1);F.x=A[1]+(B[1]-A[1])*q;F.y=A[2]+(B[2]-A[2])*q;F.a=A[3]+ecart(B[3]-A[3])*q;F.z=A[4]+(B[4]-A[4])*q;[F.i,F.d]=i;F.v=Math.hypot(B[1]-A[1],B[2]-A[2])/(B[0]-A[0]);return F}
   const arr3=n=>Math.round(n*1000)/1000;
   let avant=T(),dernier=0;(function image(){requestAnimationFrame(image);const t=T(),dt=Math.min(.05,(t-avant)/1000);avant=t;if(window.FIGE)return;anime(dt)})();
   function anime(dt){const t=T();if(ph==='course'&&d.dans&&o){roulons(dt);if(t-dernier>48){dernier=t;envoie(true)}return}
-    const W=$('tel').clientWidth,H=$('tel').clientHeight,p=[...document.querySelectorAll('.panneau')].find(e=>!e.hidden);vue.vitrine(look,{x:0,y:H*.04,w:W-(p?p.offsetWidth:0),h:H*.92},dt)}
+    const W=$('tel').clientWidth,H=$('tel').clientHeight,p=[...document.querySelectorAll('.panneau')].find(e=>!e.hidden);vue.vitrine(look,{x:0,y:H*.04,w:W-(p?p.offsetWidth:0),h:H*.92},dt,angle)}
   majAtelier();$('atelier').hidden=false;affiche();
   /* pour les essais automatiques */
-  window.TEL={look,cmd,vue,anime,incline,get o(){return o},get c(){return c},get d(){return d},get ph(){return ph},get tour(){return tour},get fini(){return fini},get penche(){return penche},touches}}
+  window.TEL={look,cmd,vue,anime,S,H,get o(){return o},get c(){return c},get d(){return d},get ph(){return ph},get tour(){return tour},get fini(){return fini},touches}}
