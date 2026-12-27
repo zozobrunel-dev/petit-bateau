@@ -2,7 +2,7 @@
 function hote(){
   const $=i=>document.getElementById(i),T=()=>performance.now(),lit=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecrit=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},arr=n=>Math.round(n*100)/100;$('ordi').hidden=false;
   const R0=lit('course-reglages',[0,0,1]),R=[limite(R0[0]|0,0,1),limite(R0[1]|0,0,3),limite(R0[2]|0,0,2)];/* [mode, circuit, niveau] */
-  let records=lit('course-records2',[]);if(!Array.isArray(records))records=[];
+  let records=lit('course-records3',[]);if(!Array.isArray(records))records=[];
   let ph='salon',k=0,P=[],c=null,manche=0,t0=0,fin=0,cloture=0,tableau=[],mode=0,reseau=null,compteVu=9;
   const cle=()=>ph+k, look=j=>j.look&&j.vt===j.look.t, prets=()=>reseau.joueurs.filter(j=>!j.at&&look(j)), pris=j=>reseau.joueurs.filter(b=>b!==j&&b.vt>=0).map(b=>b.vt), de=p=>reseau.joueurs.find(j=>j.id===p.id), vivant=p=>{const j=p.id&&de(p);return j&&T()-j.vu<1600};
   const attend=()=>(t0-T())/1000, ecoule=()=>Math.max(0,-attend());
@@ -41,7 +41,7 @@ function hote(){
   function termine(){const L=ordre();L.forEach((p,i)=>{p.rang=i+1;p.gain=REGLES.POINTS[i];p.pts+=p.gain});tableau=P.slice().sort((a,b)=>b.pts-a.pts||a.rang-b.rang);va('resultat');$('tableau').hidden=true;ralenti(()=>montre(false))}
   function podium(){va('podium');montre(true);Son.victoire()}
   /* ---- le mode chrono : les tours, le record et son fantôme ---- */
-  function tourFini(p){const s=p.dt[1],tr=p.trace;p.trace=[];p.laps=p.dt[0];if(!p.best||s<p.best)p.best=s;const r=records[c.num];if((!r||s<r.s)&&tr.length>20){records[c.num]={s,l:{...p.look},tr:serreTrace(tr)};ecrit('course-records2',records.map(q=>q&&{s:q.s,l:q.l,tr:q.tr}));p.neuf=T();p.ver=k+'.'+(++p.reprise);/* on renvoie le fantôme tout neuf */p.garde=true;Son.record()}liste()}
+  function tourFini(p){const s=p.dt[1],tr=p.trace;p.trace=[];p.laps=p.dt[0];if(!p.best||s<p.best)p.best=s;const r=records[c.num];if((!r||s<r.s)&&tr.length>20){records[c.num]={s,l:{...p.look},tr:serreTrace(tr)};ecrit('course-records3',records.map(q=>q&&{s:q.s,l:q.l,tr:q.tr}));p.neuf=T();p.ver=k+'.'+(++p.reprise);/* on renvoie le fantôme tout neuf */p.garde=true;Son.record()}liste()}
   function fantome(r,p){if(!(p.ct>0)||!r.tr?.length)return null;const t=p.ct+(T()-p.recu)/1000,L=r.L??=ouvreTrace(r.tr);let a=0,b=L.length-1;if(t>=L[b][0])return null;while(b-a>1){const m=a+b>>1;L[m][0]<=t?a=m:b=m}const A=L[a],B=L[b],q=limite((t-A[0])/(B[0]-A[0]),0,1),d=B[0]-A[0];return[A[1]+(B[1]-A[1])*q,A[2]+(B[2]-A[2])*q,A[3]+ecart(B[3]-A[3])*q,(B[1]-A[1])/d,(B[2]-A[2])/d,A[4]]}
   /* ---- les images ---- */
   const plan=$('plan'),pont=$('pont'),I={},charge=n=>I[n]??=(()=>{const i=new Image();i.onload=()=>{if(n===`plan${c?.num}.webp`)fond();if(n==='karting.png'){planche=null;liste();habille()}};i.src=n+'?v='+VERSION;return i})(),images=charge('karting.png');let e=1;
