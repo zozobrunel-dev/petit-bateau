@@ -26,3 +26,4 @@ Bibliothèques : three.js, PeerJS, qrcode-generator (licence MIT). Police : Barl
 - `arriveeN.webp` : le plan vu de près autour de la ligne, pour le ralenti de l'arrivée (`zoneArrivee`).
 - Le tuto est dans `manette.js` (`LECONS`). Il s'ouvre une seule fois par portable, puis avec le bouton « Tuto ».
 - Le bazar du salon est à la fin de `salon()` dans `monde.js` ; `BAZAR` contient les petits jouets semés par terre, toujours hors de la route.
+- Les panneaux à flèches des virages (`panneaux` dans `monde.js`) se placent tout seuls d'après la courbure du circuit. Ils ne comptent pas dans la lumière calculée à l'avance.

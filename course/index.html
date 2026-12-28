@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Petits bolides"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#f4f1e8">
 <link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="ordi" hidden>
@@ -74,11 +74,11 @@
 </main>
 <p id="note" hidden></p>
 <script>
-const VERSION=3;
+const VERSION=4;
 /* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="regles.js?v=3"></script><script src="sons.js?v=3"></script><script src="peerjs.js?v=3"></script><script src="secours.js?v=3"></script><script src="reseau.js?v=3"></script><script src="jeu.js?v=3"></script>
+<script src="regles.js?v=4"></script><script src="sons.js?v=4"></script><script src="peerjs.js?v=4"></script><script src="secours.js?v=4"></script><script src="reseau.js?v=4"></script><script src="jeu.js?v=4"></script>
 </body>
 </html>
