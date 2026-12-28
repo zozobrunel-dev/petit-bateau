@@ -1,7 +1,9 @@
 /* L'ORDINATEUR : l'accueil, les manches, l'affichage. Le combat lui-même est dans regles.js. */
 function hote(){
   const $=i=>document.getElementById(i),met=(e,t)=>{if(e.textContent!==t)e.textContent=t},T0=performance.now(),mtn=()=>performance.now();$('ordi').hidden=false;
-  let R;try{R=new THREE.WebGLRenderer({canvas:$('vue'),antialias:true,powerPreference:'high-performance'})}catch{met($('charge'),'Ce navigateur bloque la 3D. Essaie avec Chrome.');return}
+  /* si la carte graphique refuse, on redemande plus simplement avant d'expliquer quoi régler */
+  let R=null;for(const o of[{antialias:true,powerPreference:'high-performance'},{antialias:true},{antialias:false,powerPreference:'low-power'}]){try{R=new THREE.WebGLRenderer({canvas:$('vue'),...o});break}catch{}}
+  if(!R){const chrome=/Chrome\//.test(navigator.userAgent);$('charge').innerHTML=`<div class="panne"><b>La 3D est éteinte dans ce navigateur</b><ol>${chrome?'<li>Copie <code>chrome://settings/system</code> dans la barre d’adresse de Chrome.</li><li>Allume « Utiliser l’accélération graphique si disponible ».</li><li>Clique sur « Relancer », puis rouvre le jeu.</li>':'<li>Ouvre le jeu dans Chrome.</li><li>Si ce message revient, il te dira quoi allumer.</li>'}</ol></div>`;return}
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;const S=new THREE.Scene(),D=creeDecor(S),K=creeCamera(),FX=creeEffets(S,K.c,D);
   /* chaque ninja n'est construit qu'une fois par tenue */
   const garage=new Map(),COULF=['#ffd94a','#ff6a4a'],prends=(p,t,i)=>{const k=p+'-'+t+'-'+i;if(!garage.has(k)){const c=creeCorps(p,t);S.add(c.g,c.monde);const fan=[0,1].map(()=>{const f=creeCorps(p,t,{M:c.M,fantome:TENUES[p][t].d});S.add(f.g);f.g.visible=false;return{f,t:0}});garage.set(k,{c,fan,p,t,cur:new Float32Array(NP),but:new Float32Array(NP),neuf:true,px:0,py:0,boule:new V3(),tr:0})}return garage.get(k)};

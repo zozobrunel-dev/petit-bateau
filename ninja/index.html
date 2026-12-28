@@ -7,7 +7,7 @@
 <meta name="description" content="Un jeu de combat de ninjas en 1 contre 1, à la manette ou avec les portables.">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e8402c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8402c'/%3E%3Cpath d='M32 5l7 20 20 7-20 7-7 20-7-20-20-7 20-7z' fill='%23fff4d6' stroke='%2315101f' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2315101f'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="ordi" hidden>
@@ -46,11 +46,11 @@
 </main>
 <p id="note" hidden></p>
 <script>
-const VERSION=1;
+const VERSION=2;
 /* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
 function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
 addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
 </script>
-<script src="persos.js?v=1"></script><script src="regles.js?v=1"></script><script src="peerjs.js?v=1"></script><script src="secours.js?v=1"></script><script src="reseau.js?v=1"></script><script src="jeu.js?v=1"></script>
+<script src="persos.js?v=2"></script><script src="regles.js?v=2"></script><script src="peerjs.js?v=2"></script><script src="secours.js?v=2"></script><script src="reseau.js?v=2"></script><script src="jeu.js?v=2"></script>
 </body>
 </html>
