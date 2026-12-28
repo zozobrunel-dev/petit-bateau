@@ -1,0 +1,85 @@
+@font-face{font-family:"Dela Gothic One";src:url(titre.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Kanji;src:url(kanji.woff2) format("woff2")}
+@font-face{font-family:Zen;src:url(texte.woff2) format("woff2");font-weight:400 700}
+@font-face{font-family:Zen;src:url(gras.woff2) format("woff2");font-weight:900}
+:root{--encre:#15101f;--papier:#fff4d6;--rouge:#e8402c;--jaune:#ffc637}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--encre);color:var(--encre);font:700 18px/1.35 Zen,"Hiragino Kaku Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,h3,kbd,button,#temps,#annonce,.combo,.noms b,#bandeau b{font-family:"Dela Gothic One",Zen,sans-serif;font-weight:400}
+button{font-size:18px;color:var(--encre);background:var(--papier);border:3px solid var(--encre);padding:9px 18px;min-height:44px;cursor:pointer;border-radius:4px}
+button:focus-visible{outline:4px solid var(--jaune);outline-offset:2px}
+#note{position:fixed;right:12px;bottom:10px;max-width:45vw;background:var(--encre);color:#fff;padding:8px 12px;font-size:14px;z-index:90;user-select:text;-webkit-user-select:text}
+/* ---------- l'ordinateur ---------- */
+#ordi{position:fixed;inset:0;font-size:clamp(14px,1.18vw,22px)}
+body:not(.souris) #ordi{cursor:none}
+#vue{position:absolute;inset:0;width:100%;height:100%;display:block}
+#charge{position:absolute;inset:0;display:grid;place-items:center;background:var(--rouge);color:var(--papier);font:400 clamp(28px,4vw,64px) "Dela Gothic One",sans-serif}
+/* barres du combat */
+#hud{position:absolute;inset:0;pointer-events:none;--h:clamp(20px,3.5vh,36px)}
+.v{position:absolute;top:2.6vh;width:41.5vw}.v.g{left:2.2vw}.v.d{right:2.2vw}
+.noms{display:flex;align-items:center;gap:.7em;color:#fff;text-shadow:0 2px 0 var(--encre),2px 0 0 var(--encre),-2px 0 0 var(--encre),0 -2px 0 var(--encre);margin-bottom:5px}.v.d .noms{flex-direction:row-reverse}
+.noms b{font-size:1.55em;line-height:1}.pts{margin-left:auto;display:flex;gap:7px}.v.d .pts{margin:0 auto 0 0;flex-direction:row-reverse}
+.pts i{width:1.15em;height:1.15em;border-radius:50%;background:#15101f99;border:3px solid var(--encre)}.pts i.on{background:var(--jaune);box-shadow:inset -3px -3px 0 #e88a12}
+.jauge{height:var(--h);background:#3a2438;border:4px solid var(--encre);transform:skewX(-18deg);position:relative;overflow:hidden}.v.d .jauge{transform:skewX(18deg)}
+.jauge div{position:absolute;inset:0;transform-origin:100% 50%}.v.d .jauge div{transform-origin:0 50%}
+.reste{background:#fff}.vie{background:linear-gradient(#ffe25a 0 46%,#ff9d1f 46%)}.v.bas .vie{background:linear-gradient(#ff8a5c 0 46%,#e8301f 46%)}.v.bas .jauge{animation:bas .5s infinite alternate}@keyframes bas{to{border-color:#a01818}}
+.souffle{display:flex;gap:7px;align-items:center;margin-top:7px;padding:0 6px}.v.d .souffle{flex-direction:row-reverse}
+.souffle i{width:5.4em;height:.85em;border:3px solid var(--encre);transform:skewX(-18deg);background:linear-gradient(90deg,#fff 0 100%) 0/calc(var(--u,0)*100%) 100% no-repeat #15101f99}.v.d .souffle i{transform:skewX(18deg);background-position:100% 0}
+.souffle i.on{background-image:linear-gradient(90deg,var(--c),var(--c))}
+.v.max .souffle i{animation:max .35s infinite alternate}@keyframes max{to{filter:brightness(1.7)}}
+.ult{color:#fff;text-shadow:0 2px 0 var(--encre),2px 0 0 var(--encre),-2px 0 0 var(--encre),0 -2px 0 var(--encre);font-weight:900}
+.v.manque .souffle{animation:non .25s}@keyframes non{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#temps{position:absolute;top:2.2vh;left:50%;transform:translateX(-50%);font-size:clamp(34px,7.2vh,78px);line-height:1.15;color:#fff;-webkit-text-stroke:.16em var(--encre);paint-order:stroke fill;font-variant-numeric:tabular-nums}#temps.presse{color:#ff6a4a}
+.combo{position:absolute;top:23vh;color:var(--jaune);line-height:1;animation:combo .16s ease-out}.combo.g{left:3vw}.combo.d{right:3vw;text-align:right}
+.combo b{display:block;font-weight:400;font-size:clamp(28px,4.4vw,80px);-webkit-text-stroke:.16em var(--encre);paint-order:stroke fill}.combo span{font-size:1.5em;color:#fff;-webkit-text-stroke:.22em var(--encre);paint-order:stroke fill}
+@keyframes combo{from{transform:scale(1.45) rotate(-5deg)}}
+/* les grandes annonces */
+#annonce{position:absolute;inset:0 0 30vh;display:grid;place-items:center;pointer-events:none;font-size:clamp(50px,10.5vw,200px);line-height:1;color:var(--papier);-webkit-text-stroke:.15em var(--encre);paint-order:stroke fill;opacity:0;text-align:center}
+#annonce.la{opacity:1;animation:tape .22s cubic-bezier(.2,1.4,.5,1)}#annonce.part{opacity:0;transform:scale(1.25);transition:.16s}#annonce.ko{color:var(--rouge);-webkit-text-stroke-color:var(--papier);text-shadow:.05em .06em 0 var(--encre)}#annonce.go{color:var(--jaune)}
+@keyframes tape{from{transform:scale(2.4) rotate(-6deg);opacity:0}}
+#bandeau{position:absolute;left:0;right:0;bottom:13vh;height:22vh;background:var(--encre);clip-path:polygon(0 26%,100% 0,100% 74%,0 100%);display:flex;align-items:center;gap:3vw;padding:0 6vw;transform:translateX(-101%);pointer-events:none}#bandeau.d{flex-direction:row-reverse;transform:translateX(101%);clip-path:polygon(0 0,100% 26%,100% 100%,0 74%)}
+#bandeau.la{transform:none;transition:transform .14s ease-out}#bandeau i{font:400 17vh/1 Kanji,serif;color:var(--c)}#bandeau b{font-size:clamp(36px,6.4vw,120px);line-height:1;color:var(--papier)}
+#rideau{position:absolute;inset:-2px;background:var(--rouge);pointer-events:none;clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%)}#rideau.ferme{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%);transition:clip-path .32s ease-in}#rideau.ouvre{clip-path:polygon(130% 0,130% 0,100% 100%,100% 100%);transition:clip-path .36s ease-out}
+/* l'accueil */
+#accueil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:2.6vh 2.4vw 2vh}
+h1{font-size:clamp(56px,10.6vw,190px);line-height:.95;color:var(--papier);-webkit-text-stroke:.13em var(--encre);paint-order:stroke fill;text-shadow:.035em .05em 0 var(--rouge),.05em .07em 0 var(--rouge);transform:rotate(-2.5deg)}
+#cartes{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end}
+.carte{width:26.5vw;background:var(--papier);border:4px solid var(--encre);padding:1em 1.2em 1.1em;box-shadow:.42em .42em 0 var(--encre);display:flex;flex-direction:column;gap:.55em;border-radius:3px}
+.carte.g.plein{border-top:.7em solid var(--rouge)}.carte.d.plein{border-top:.7em solid #2f6fe0}
+.carte header{display:flex;justify-content:space-between;gap:1em;align-items:baseline}.carte header b{font-weight:900;font-size:1.12em}.carte header span{font-size:.9em;text-align:right}
+.carte h2{font-size:2.3em;line-height:1.05;display:flex;align-items:center;justify-content:space-between}.carte h2.vide{font-size:1.75em}
+.carte h2 button{font:900 .5em Zen,sans-serif;padding:.3em .7em;min-height:0;background:var(--jaune)}.carte.pret:not(.ordi) h2 button{visibility:hidden}
+.carte dl{display:grid;grid-template-columns:auto 1fr;gap:.3em 1em;align-items:center}.carte dd{display:flex;gap:4px;margin:0}.carte dd i,.carte dd u{flex:1;height:.72em;transform:skewX(-18deg);background:var(--rouge)}.carte dd u{background:#15101f26}
+.carte footer{background:var(--encre);color:var(--papier);margin:.3em -1.2em -1.1em;padding:.65em 1.2em;font-weight:900;font-size:1.12em;cursor:pointer}.carte footer.pret{background:var(--jaune);color:var(--encre);font-family:"Dela Gothic One"}.carte footer.go{background:var(--rouge)}
+.carte ul{list-style:none;padding:0;display:grid;gap:4px}.carte li{padding:.22em .7em;cursor:pointer}.carte li.ici{background:var(--encre);color:var(--papier)}
+kbd{display:inline-block;font-size:.86em;background:#fff;color:var(--encre);border:2.5px solid var(--encre);border-radius:.45em;padding:.05em .5em;margin-right:.25em;white-space:nowrap}
+#lien{background:#fff;border:4px solid var(--encre);padding:.8em .8em .55em;text-align:center;box-shadow:.42em .42em 0 var(--encre);border-radius:3px}#qr{width:clamp(130px,24vh,270px);image-rendering:pixelated;display:block;margin:0 auto .4em}#code{font:400 1.2em "Dela Gothic One";letter-spacing:.08em}
+#touches div{display:flex;gap:.4em 1.5em;flex-wrap:wrap;justify-content:center;align-items:center}#touches div+div{margin-top:.4em}#touches b{min-width:4em}#touches{margin-top:2vh;background:var(--encre);color:var(--papier);padding:.5em 1.2em;border-radius:3px}
+#avis{margin-top:1vh;background:var(--jaune);padding:.3em 1em}
+#outils{position:absolute;top:2vh;right:1.6vw;display:flex;gap:8px;opacity:0;transition:opacity .25s}.souris #outils{opacity:1}#outils button{font-size:15px}
+/* fin et pause */
+.menu{display:flex;flex-direction:column;gap:.5em;align-items:flex-start}.menu button{font-size:1.5em;padding:.35em 1em}.menu .ici{background:var(--rouge);color:var(--papier);transform:translateX(.5em)}
+#fin{position:absolute;left:5vw;bottom:9vh;display:flex;flex-direction:column;gap:1.2vh}#fin h2{font-size:clamp(44px,7.4vw,140px);line-height:1;color:var(--c);-webkit-text-stroke:.14em var(--encre);paint-order:stroke fill;max-width:9em}#fin p{font-size:1.4em;color:#fff;font-weight:900;text-shadow:0 2px 0 var(--encre),2px 0 0 var(--encre),-2px 0 0 var(--encre),0 -2px 0 var(--encre);margin-bottom:1vh}
+#pause{position:absolute;inset:0;background:#15101fd9;color:var(--papier);display:flex;align-items:center;justify-content:center;gap:5vw;padding:3vw}#pause h2{font-size:4em;margin-bottom:.4em;max-width:7em;line-height:1}
+#coups{display:flex;gap:2vw}#coups>div{background:var(--papier);color:var(--encre);padding:1em 1.3em;border-top:.7em solid var(--c);width:27vw}#coups h3{font-size:1.6em;margin-bottom:.3em}#coups ul{list-style:none;padding:0}#coups li{display:flex;align-items:center;gap:.15em;padding:.24em 0}#coups li span{margin-left:auto;text-align:right;font-size:.92em;line-height:1.15;padding-left:.8em}
+/* ---------- le portable ---------- */
+#tel{position:fixed;left:0;top:0;width:100vw;height:100dvh;background:var(--f,#e8402c);color:var(--papier);touch-action:none;overflow:hidden;--k:min(1vw,2.05dvh)}
+@media(orientation:portrait){#tel{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--k:min(1dvh,2.05vw)}}
+#tel::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 0 2px,#15101f2e 2.3px 4.5px,#0000 4.8px) 0 0/15px 15px}
+#haut{position:absolute;left:calc(env(safe-area-inset-left) + 16px);right:46%;top:12px;display:flex;flex-direction:column;gap:3px}#nom{font:400 24px/1.1 "Dela Gothic One";color:var(--c,#fff4d6)}#msg{font-size:19px;font-weight:900}
+.jv{height:15px;border:3px solid var(--encre);background:#3a2438;margin:4px 0 5px}.jv i{display:block;height:100%;background:var(--jaune);transform-origin:0 50%}#js{display:flex;gap:5px}#js i{height:10px;flex:1;border:2px solid var(--encre);background:linear-gradient(#fff,#fff) 0/calc(var(--u,0)*100%) 100% no-repeat #15101f80}
+#pad{position:absolute;right:calc(env(safe-area-inset-right) + 6px);bottom:4px;width:calc(var(--k)*47);height:calc(var(--k)*46)}
+.b{position:absolute;width:calc(var(--k)*var(--t,14.5));height:calc(var(--k)*var(--t,14.5));border-radius:50%;border:4px solid var(--encre);background:var(--papier);color:var(--encre);display:grid;place-items:center;text-align:center;font:900 calc(var(--k)*2.35)/1 Zen,sans-serif;box-shadow:0 5px 0 var(--encre)}
+.b.bas{transform:translateY(5px);box-shadow:none;background:#fff;filter:brightness(1.05)}
+.rap{right:calc(var(--k)*24);bottom:calc(var(--k)*11.5);background:var(--jaune)}.fort{right:calc(var(--k)*12.6);bottom:calc(var(--k)*21.5);background:#ff7a4a}.tech{right:calc(var(--k)*1);bottom:calc(var(--k)*11.5);background:#8fd8ff;font-size:calc(var(--k)*2)}.saut{right:calc(var(--k)*12.6);bottom:calc(var(--k)*1.4)}
+.garde{--t:12.5;right:calc(var(--k)*28.5);bottom:calc(var(--k)*27)}.esq{--t:12.5;right:calc(var(--k)*0);bottom:calc(var(--k)*28)}.ulti{--t:11.5;right:calc(var(--k)*34);bottom:calc(var(--k)*0);opacity:.35;font-size:calc(var(--k)*2)}.pau{--t:7.5;right:calc(var(--k)*14);bottom:calc(var(--k)*37.4);font-size:calc(var(--k)*1.6);border-width:3px;opacity:.8}
+.max .ulti{opacity:1;background:var(--c);animation:pulse .35s infinite alternate}@keyframes pulse{to{transform:scale(1.13)}}
+.b em{display:none;font-style:normal}.menu .b{opacity:.18}.menu .saut,.menu .tech{opacity:1}.menu .saut em,.menu .tech em{display:block}.menu .saut span,.menu .tech span{display:none}.menu .saut{background:var(--jaune)}
+#tel.menu{gap:0;display:block}
+#guide{position:absolute;left:calc(env(safe-area-inset-left) + 24px);bottom:24px;opacity:.75;font-size:16px;max-width:12em}
+#zoneG{position:absolute;left:0;top:0;bottom:0;width:48%;touch-action:none}#zoneD{position:absolute;right:0;top:0;bottom:0;width:52%;touch-action:none}
+#stick{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:4px solid var(--papier);background:#15101f55;display:none}#stick.on{display:block}#stick i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:var(--papier);border:4px solid var(--encre)}
+#etat{position:absolute;left:0;right:0;top:42%;text-align:center;font:400 26px "Dela Gothic One";pointer-events:none;text-shadow:0 0 12px var(--encre)}
+#tape{position:absolute;inset:0;background:var(--rouge);display:grid;place-items:center;text-align:center;z-index:5;padding:20px}#tape div{display:grid;gap:14px;max-width:340px}#tape p{font-size:20px}#saisie{font:400 30px "Dela Gothic One";text-align:center;text-transform:uppercase;width:100%;padding:8px;border:4px solid var(--encre);background:var(--papier);user-select:text;-webkit-user-select:text}
+@media(prefers-reduced-motion:reduce){.v .jauge,.v.max .souffle i,.max .ulti{animation:none!important}}

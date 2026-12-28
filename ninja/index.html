@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kawarimi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Un jeu de combat de ninjas en 1 contre 1, à la manette ou avec les portables.">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e8402c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8402c'/%3E%3Cpath d='M32 5l7 20 20 7-20 7-7 20-7-20-20-7 20-7z' fill='%23fff4d6' stroke='%2315101f' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2315101f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="ordi" hidden>
+  <canvas id="vue" aria-label="Le combat"></canvas>
+  <div id="hud" hidden>
+    <div id="v0" class="v g"><div class="noms"><b></b><span class="qui"></span><span class="pts"></span></div><div class="jauge"><div class="reste"></div><div class="vie"></div></div><div class="souffle"><i></i><i></i><i></i><span class="ult"></span></div></div>
+    <div id="temps">75</div>
+    <div id="v1" class="v d"><div class="noms"><b></b><span class="qui"></span><span class="pts"></span></div><div class="jauge"><div class="reste"></div><div class="vie"></div></div><div class="souffle"><i></i><i></i><i></i><span class="ult"></span></div></div>
+    <div id="c0" class="combo g" hidden><b></b><span></span></div><div id="c1" class="combo d" hidden><b></b><span></span></div>
+  </div>
+  <div id="bandeau" aria-hidden="true"><i></i><b></b></div>
+  <div id="annonce" role="status"></div>
+  <section id="accueil" hidden>
+    <h1>Kawarimi</h1>
+    <div id="cartes"><div id="j0" class="carte g"></div>
+      <div id="milieu"><div id="lien" hidden><canvas id="qr" aria-label="QR code pour jouer avec un portable"></canvas><p>Pas de manette ?<br>Scanne avec ton portable</p><b id="code"></b></div></div>
+    <div id="j1" class="carte d"></div></div>
+    <div id="touches" hidden></div><p id="avis" hidden></p>
+    <div id="outils"><button id="son">Couper le son</button><button id="plein">Plein écran</button></div>
+  </section>
+  <section id="fin" hidden><h2 id="finNom"></h2><p id="finQui"></p><div id="finMenu" class="menu"></div></section>
+  <section id="pause" hidden><div><h2 id="pauseTitre">Pause</h2><div id="pauseMenu" class="menu"></div></div><div id="coups"></div></section>
+  <div id="rideau"></div>
+  <div id="charge">Les ninjas arrivent…</div>
+</main>
+<main id="tel" hidden>
+  <div id="haut"><b id="nom">Kawarimi</b><span id="msg" role="status"></span><div id="jauges" hidden><div class="jv"><i id="jv"></i></div><div id="js"><i></i><i></i><i></i></div></div></div>
+  <div id="pad">
+    <div data-b="RAPIDE" class="b rap"><span>Rapide</span></div><div data-b="FORT" class="b fort"><span>Fort</span></div><div data-b="TECH" class="b tech"><span>Technique</span><em>Retour</em></div><div data-b="SAUT" class="b saut"><span>Saut</span><em>Valider</em></div>
+    <div data-b="GARDE" class="b garde"><span>Garde</span></div><div data-b="ESQUIVE" class="b esq"><span>Esquive</span></div><div data-b="ULTIME" class="b ulti"><span>Ultime</span></div><div data-b="MENU" class="b pau"><span>Pause</span></div>
+  </div>
+  <div id="guide">Pose ton pouce ici pour bouger</div>
+  <div id="stick"><i></i></div><div id="zoneG"></div><div id="zoneD"></div>
+  <div id="etat" role="status"></div>
+  <section id="tape" hidden><div><p id="tapeTexte"></p><input id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="Code affiché sur l’ordinateur" placeholder="Code"><button id="ok">Rejoindre</button></div></section>
+</main>
+<p id="note" hidden></p>
+<script>
+const VERSION=1;
+/* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
+function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
+addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
+</script>
+<script src="persos.js?v=1"></script><script src="regles.js?v=1"></script><script src="peerjs.js?v=1"></script><script src="secours.js?v=1"></script><script src="reseau.js?v=1"></script><script src="jeu.js?v=1"></script>
+</body>
+</html>
