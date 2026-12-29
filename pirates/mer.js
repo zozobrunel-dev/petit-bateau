@@ -17,8 +17,8 @@ function creeMer(scene,M){
     void main(){vec3 d=normalize(vD);vec3 c=cielBase(d);float s=max(dot(d,uS),0.);
       c+=uSol*(smoothstep(.9993-uNuit*.0004,.9997,s)*(3.-uNuit*1.6)+pow(s,220.)*.55);
       if(uNuit>.05&&d.y>.02){vec2 q=d.xz/(d.y+.35)*7.;float e=texture2D(uB,q*.6).a*texture2D(uB,q*.97+.3).a;c+=vec3(.8,.9,1.)*smoothstep(.52,.62,e)*uNuit*(.6+.4*sin(uT*2.+q.x*9.))*smoothstep(.02,.3,d.y);}
-      if(d.y>.0){vec2 p=d.xz/(d.y+.16)*.17;vec2 o=vec2(uT*.0011,uT*.0004);float n=texture2D(uB,p+o).b*.62+texture2D(uB,p*2.7-o*1.4+.3).b*.28+texture2D(uB,p*7.1+o*2.+.6).b*.1;vec2 l=normalize(uS.xz+1e-4)*.035;float m=texture2D(uB,p+o+l).b*.62+texture2D(uB,p*2.7-o*1.4+.3+l*2.).b*.28+.05;
-        float a=smoothstep(uNu,uNu+.13,n)*smoothstep(0.,.1,d.y),li=clamp(.62+(n-m)*4.5,0.,1.);vec3 om=mix(uHaut,uBas,.55)*mix(.92,.5,uNuit),cl=mix(uBas,vec3(1.),.55)*mix(vec3(1.),uSol,.55)*mix(1.12,.32,uNuit);c=mix(c,mix(om,cl,li)+uSol*pow(s,14.)*.35,a*.94);}
+      if(d.y>.0){vec2 p=d.xz/(d.y+.16)*.17;vec2 o=vec2(uT*.0011,uT*.0004);float n=texture2D(uB,p+o).b*.62+texture2D(uB,p*2.7-o*1.4+.3).b*.28+texture2D(uB,p*5.1+o*2.+.6).b*.05+.025;vec2 l=normalize(uS.xz+1e-4)*.035;float m=texture2D(uB,p+o+l).b*.62+texture2D(uB,p*2.7-o*1.4+.3+l*2.).b*.28+.05;
+        float a=smoothstep(uNu+.02,uNu+.05,n)*smoothstep(0.,.07,d.y),l0=.62+(n-m)*4.5,li=smoothstep(.36,.46,l0)*.5+smoothstep(.66,.74,l0)*.5;vec3 om=mix(uHaut,uBas,.55)*mix(.92,.5,uNuit),cl=mix(uBas,vec3(1.),.55)*mix(vec3(1.),uSol,.55)*mix(1.12,.32,uNuit);c=mix(c,mix(om,cl,li)+uSol*pow(s,14.)*.35,a*.94);}
       gl_FragColor=vec4(c,1.);${FIN}}`}));ciel.frustumCulled=false;ciel.renderOrder=-10;scene.add(ciel);
   /* la nappe d'eau : serrée près de l'œil, large au loin */
   const R=[0],AN=88;for(let r=.9;r<2500;r*=r<60?1.095:1.17)R.push(r);const pos=[],id=[];R.forEach((r,i)=>{for(let j=0;j<AN;j++){const a=(j+(i%2)*.5)/AN*TAU;pos.push(Math.sin(a)*r,0,Math.cos(a)*r)}if(i)for(let j=0;j<AN;j++){const k=(j+1)%AN,a=(i-1)*AN+j,b=(i-1)*AN+k,c=i*AN+j,d=i*AN+k;if(i%2)id.push(a,c,b,b,c,d);else id.push(a,c,d,a,d,b)}});
@@ -44,9 +44,9 @@ function creeMer(scene,M){
         dr=dr*1.5+n1*.5*mix(.45,1.,f1)+n2*.42*f1+n3*.34*f2;vec3 N=normalize(vec3(-dr.x,1.,-dr.y));
         float F=.03+.97*pow(1.-max(dot(E,N),0.),5.);F=min(F,.82);vec3 Rr=reflect(-E,N);Rr.y=abs(Rr.y)+.02;vec3 rf=cielBase(normalize(Rr));
         float dos=pow(max(dot(E,-uS),0.)*.5+.5,2.)*smoothstep(-.1,.75,vH+dr.x*.3);
-        vec3 fond=mix(uDeep,uClair,clamp(haut*.95+sil*.22,0.,1.));fond=mix(fond,uEcl,clamp(smoothstep(.05,.8,vH*1.25+length(dr)*.5)*.42+dos*.25,0.,.7));fond*=.72+.4*max(dot(N,uS),0.);
-        vec3 c=mix(fond,rf,F);vec3 H=normalize(E+uS);float sp=pow(max(dot(N,H),0.),mix(90.,420.,f2));c+=uSol*sp*mix(1.6,2.4,f2)*(1.-uNuit*.35);
-        float cr=smoothstep(.42,.75,vH/max(vCalme,.3)+ta*.35-.12)*vCalme*.55*f1;float e=clamp(ec+cr,0.,1.35);float m=smoothstep(1.02-e*.78,1.16-e*.62,mousse+.12*e);
+        vec3 fond=mix(uDeep,uClair,clamp(haut*.95+sil*.22,0.,1.));{float g=vH*1.1+dr.y*1.3+dr.x*.6+(ta-.5)*.35;fond*=mix(.86,1.,smoothstep(-.16,-.1,g));fond=mix(fond,uClair*1.02,smoothstep(.2,.26,g)*.34);}fond=mix(fond,uEcl,clamp(smoothstep(.05,.8,vH*1.25+length(dr)*.5)*.42+dos*.25,0.,.7));fond*=.72+.4*max(dot(N,uS),0.);
+        F*=.72;vec3 c=mix(fond,rf,F);vec3 H=normalize(E+uS);float sp=pow(max(dot(N,H),0.),mix(90.,420.,f2));c+=uSol*smoothstep(.22,.34,sp)*mix(.5,.95,f2)*(1.-uNuit*.35);/* des reflets en petits traits clairs */{float t1=texture2D(uB,p*vec2(.055,.13)+vec2(uT*.012,uT*.02)).a,t2=texture2D(uB,p*vec2(.09,.21)-vec2(uT*.017,uT*.011)+.4).a;c+=vec3(.75,.95,1.)*smoothstep(.035,.0,abs(t1-t2))*smoothstep(.5,.62,t1)*.42*f2*(1.-uNuit*.5);}
+        float cr=smoothstep(.42,.75,vH/max(vCalme,.3)+ta*.35-.12)*vCalme*.55*f1;float e=clamp(ec+cr,0.,1.35);float m0=mousse+.12*e,s0=1.09-e*.7,m=smoothstep(s0-.018,s0+.018,m0)+.35*smoothstep(s0-.12,s0-.1,m0)*(1.-smoothstep(s0-.018,s0+.018,m0));
         c=mix(c,mix(vec3(.93,.98,1.),uSol,.18)*(.62+.42*max(dot(N,uS),0.))*(1.-uNuit*.5),m*.92);
         float br=1.-exp(-pow(D*uDens,1.35));c=mix(c,cielBase(normalize(vec3(-E.x,.015,-E.z))),br);gl_FragColor=vec4(c,1.);${FIN}}`}));
   eau.frustumCulled=false;eau.renderOrder=1;scene.add(eau);

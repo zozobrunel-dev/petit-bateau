@@ -1,6 +1,13 @@
 /* LES MATIÈRES : bois, tissu, sable, roche… dessinées par le navigateur, et la « forge » qui assemble les formes.
    Tout le décor partage une seule matière : le téléphone dessine donc un bateau entier d'un seul coup. */
 const COUL=new Map(), teinte=q=>{if(q.isColor)return q;let c=COUL.get(q);if(!c)COUL.set(q,c=new THREE.Color(q));return c};
+/* la lumière tombe par paliers doux : ombre, demi-teinte, plein soleil */
+const TOON=f=>f.replace('#include <lights_lambert_pars_fragment>',`varying vec3 vViewPosition;struct LambertMaterial{vec3 diffuseColor;float specularStrength;};
+void RE_Direct_Lambert(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){float d=dot(geometryNormal,directLight.direction);float t=smoothstep(-.03,.09,d)*.56+smoothstep(.4,.54,d)*.34+smoothstep(.86,.92,d)*.1;reflectedLight.directDiffuse+=t*directLight.color*BRDF_Lambert(material.diffuseColor);}
+void RE_IndirectDiffuse_Lambert(const in vec3 irradiance,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){reflectedLight.indirectDiffuse+=irradiance*BRDF_Lambert(material.diffuseColor);}
+#define RE_Direct RE_Direct_Lambert
+#define RE_IndirectDiffuse RE_IndirectDiffuse_Lambert
+`);
 const NEUTRE=0,PLANCHE=1,TISSU=2,TERRE=3,ROCHE=4,FEUILLE=5,CORDE=6,LUMIERE=7;
 const temps={value:0}, ventU={value:new THREE.Vector2(1,0)};
 const Matieres=(()=>{const N=256,r=alea(7);
@@ -8,14 +15,16 @@ const Matieres=(()=>{const N=256,r=alea(7);
   function bruit(n,g=1){const G=Array.from({length:n*n},r),o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*n,v=y/N*n,i=u|0,j=v|0,f=u-i,h=v-j,a=f*f*(3-2*f),b=h*h*(3-2*h),q=(p,s)=>G[(s%n)*n+p%n];o[y*N+x]=mix(mix(q(i,j),q(i+1,j),a),mix(q(i,j+1),q(i+1,j+1),a),b)*g}return o}
   const somme=(...L)=>{const o=new Float32Array(N*N);for(const l of L)for(let i=0;i<o.length;i++)o[i]+=l[i];return o};
   const doux=somme(bruit(6,.5),bruit(14,.3),bruit(40,.2)),fin=bruit(90),gros=bruit(5);
+  /* des aplats et des traits francs, comme au pinceau */
+  const marche=(v,n)=>{const q=v*n,i=Math.floor(q);return(i+lisse(.38,.62,q-i))/n};
   const F=[
-    (x,y,i)=>.93+doux[i]*.14,
-    (x,y,i)=>{const p=y/64|0,q=y%64,dec=(p*97)%256,bout=(x+dec)%256;let v=.86+[.1,.0,.14,.05][p]+(fin[(y*N+(x>>3))%(N*N)]-.5)*.2+(doux[(y*N+(x>>2))%(N*N)]-.5)*.22;if(q<3)v*=.5;else if(q<6)v*=1.12;if(bout<3)v*=.6;if((bout===9||bout===247)&&(q>16&&q<20||q>46&&q<50))v*=.55;return v},
-    (x,y,i)=>.9+((x>>1)+(y>>1))%2*.05+doux[i]*.16,
-    (x,y,i)=>.94+(doux[i]-.5)*.34+(fin[i]-.5)*.16,
-    (x,y,i)=>{const c=Math.abs(doux[i]-.5)*2,s=(Math.sin((y+gros[i]*60)*.16)*.5+.5);return .72+s*.22+c*.3+(fin[i]-.5)*.16},
-    (x,y,i)=>.85+Math.abs((x%32)/32-.5)*.4+(doux[i]-.5)*.3,
-    (x,y,i)=>.78+(Math.sin((x+y)*TAU/16)*.5+.5)*.34+(fin[i]-.5)*.2,
+    (x,y,i)=>.98+(marche(doux[i],4)-.5)*.05,
+    (x,y,i)=>{const p=y/64|0,q=y%64,dec=(p*97)%256,bout=(x+dec)%256;let v=.98+[.07,-.05,.1,-.01][p];const o=Math.sin(q*.36+Math.sin(x*TAU/256*2+p*2.1)*1.7+Math.sin(x*TAU/256*5+p)*.5+p*4);v-=lisse(.86,.97,o)*.13;v+=lisse(.9,1,-o)*.06;const nx=(x+p*61)%256-128,ny=(q-32)*2.1,n=hyp(nx,ny);if(n<16)v-=.12*lisse(16,13,n)-.1*lisse(9,6,n);if(q<5)v*=mix(.42,1,q/5*(q>3?1:.3));else if(q<9)v*=1.13;else if(q>58)v*=.88;if(bout<4)v*=.5;else if(bout<7)v*=1.1;for(const c of[14,242])for(const d of[16,48])if(hyp(bout-c,q-d)<3.2)v*=.5;return v},
+    (x,y,i)=>.97+(marche(doux[i],3)-.5)*.1+(((x+y)%32)<2?-.05:0),
+    (x,y,i)=>.98+(marche(doux[i],4)-.5)*.24+(fin[i]>.86?-.1:0),
+    (x,y,i)=>{const w=y+gros[i]*50,c=marche(doux[i],4);return .9+(c-.5)*.3+(((w%43)+43)%43<4?-.2:((w%43)+43)%43<8?.12:0)},
+    (x,y,i)=>.95+(Math.abs((x%64)/64-.5)<.05?.14:0)+(((x%64)+(y%32)*(x%64<32?-1:1)+128)%32<4?-.12:0),
+    (x,y,i)=>{const k=((x+y)%16+16)%16;return k<3?.6:k<6?1.12:.98},
     ()=>1];
   const d=new Uint8Array(N*N*4*8);F.forEach((f,k)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,v=lim(f(x,y,i)*128,0,255),o=(k*N*N+i)*4;d[o]=d[o+1]=d[o+2]=v;d[o+3]=255}});
   const T=new THREE.DataArrayTexture(d,N,N,8);T.format=THREE.RGBAFormat;T.type=THREE.UnsignedByteType;T.wrapS=T.wrapT=THREE.RepeatWrapping;T.minFilter=THREE.LinearMipmapLinearFilter;T.magFilter=THREE.LinearFilter;T.generateMipmaps=true;T.anisotropy=4;T.needsUpdate=true;
@@ -28,16 +37,17 @@ const Matieres=(()=>{const N=256,r=alea(7);
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float couche;attribute vec2 uvm;varying float vCo;varying vec2 vUm;varying vec3 vPv;uniform float uT;uniform vec2 uVent;')
         .replace('#include <begin_vertex>',`#include <begin_vertex>\nvCo=couche;vUm=uvm;${fixe?'':'if(couche>4.5&&couche<5.5){float b=min(uvm.y,1.);transformed.xz+=uVent*(sin(uT*1.7+position.x*.3+position.z*.2)*.5+.5)*b*b*.5;transformed.y+=sin(uT*2.3+position.x+position.z*.7)*b*.12;}'}`)
         .replace('#include <project_vertex>','#include <project_vertex>\nvPv=mvPosition.xyz;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform mediump sampler2DArray uMat;uniform vec3 uLueur;varying float vCo;varying vec2 vUm;varying vec3 vPv;')
+      s.fragmentShader=TOON(s.fragmentShader).replace('#include <common>','#include <common>\nuniform mediump sampler2DArray uMat;uniform vec3 uLueur;varying float vCo;varying vec2 vUm;varying vec3 vPv;')
         .replace('#include <color_fragment>','#include <color_fragment>\nfloat co=floor(vCo+.5);diffuseColor.rgb*=texture(uMat,vec3(vUm,co)).rgb*2.;')
-        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(co>6.5){totalEmissiveRadiance+=diffuseColor.rgb;diffuseColor.rgb*=.2;}else{float ri=pow(1.-max(dot(normalize(-vPv),normal),0.),3.);totalEmissiveRadiance+=uLueur*ri*(.35+diffuseColor.rgb);}')};return m}
+        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(co>6.5){totalEmissiveRadiance+=diffuseColor.rgb;diffuseColor.rgb*=.2;}else{float ri=smoothstep(.62,.8,1.-max(dot(normalize(-vPv),normal),0.))*step(.0,normal.y+.35);totalEmissiveRadiance+=uLueur*ri*.55*(.2+diffuseColor.rgb);}')};return m}
   const monde=habille(new THREE.MeshLambertMaterial({vertexColors:true})),deux=habille(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})),corps=habille(new THREE.MeshLambertMaterial({vertexColors:true}),1);
-  return{monde,deux,corps,bruit:B,lueur,nuages:nu}})();
+  const encre=new THREE.MeshBasicMaterial({color:'#1b1012',side:THREE.BackSide});encre.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0042;')};
+  return{monde,deux,corps,encre,bruit:B,lueur,nuages:nu}})();
 
 /* LA FORGE : des boîtes, des tubes, des boules et des nappes, fondus en une seule forme */
 function Forge(){const P=[],Nn=[],C=[],U=[],K=[],I=[],S=[],W=[];let M=null,os=null;const v=new THREE.Vector3();
   const f={P,get nb(){return P.length/3},
-    pose(m){M=m;return f},os(b){os=b;return f},
+    pose(m){M=m;return f},repere:()=>M,os(b){os=b;return f},
     pt(x,y,z,nx,ny,nz,q,u,w,k,o=1){v.set(x,y,z);if(M)v.applyMatrix4(M);P.push(v.x,v.y,v.z);v.set(nx,ny,nz);if(M)v.transformDirection(M);Nn.push(v.x,v.y,v.z);q=teinte(q);C.push(q.r*o,q.g*o,q.b*o);U.push(u,w);K.push(k);
       if(os!==null){let b=typeof os==='function'?os(x,y,z):os;if(typeof b==='number')b=[b,b,0];S.push(b[0],b[1],0,0);W.push(1-b[2],b[2],0,0)}return P.length/3-1},
     tri(a,b,c){I.push(a,b,c);return f},

@@ -21,3 +21,9 @@ Aventure de pirates en équipe, de 1 à 6 joueurs. Chaque portable montre le jeu
 - Après un changement, augmenter `VERSION` et les `?v=` dans `index.html`.
 
 Bibliothèques : three.js, PeerJS, qrcode-generator (licence MIT). Polices : Pirata One et Alegreya Sans (licence OFL).
+
+## Version 2
+- `rendu.js` : la scène passe par une image intermédiaire, puis ombre des recoins (SSAO), trait d'encre et couleurs. Si le téléphone refuse, rendu direct sans ces effets.
+- `carte.js` : le dessin des îles et la carte de tout le voyage, partagés par le portable et l'ordinateur.
+- Chaque bateau squelette a un capitaine : le battre fait couler son bateau. Un bateau squelette touché répare de moins en moins (`n.fat`).
+- On ne quitte le pont que par le bouton « Plonger », un canon ou une échelle : `solNavire` et `glisse` (regles.js) gardent toujours le joueur dans la coque.

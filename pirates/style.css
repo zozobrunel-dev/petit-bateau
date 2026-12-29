@@ -69,3 +69,8 @@ button:active{transform:scale(.95)}
 @media (max-width:760px){#jeu #sac{left:calc(50% - 44px)}#partition{left:calc(50% - 30px)}#annonceT{width:52%;font-size:30px}}
 #ordi:has(#accueil:not([hidden])) #journal{display:none}
 @media (max-height:420px),(max-width:420px){#guide>div{width:90%;max-width:680px;gap:4px;padding-top:12px;padding-bottom:12px}#regles{font-size:15px;line-height:1.22;margin:4px 0 8px}#regles li{margin:3px 0}}
+#mire{position:absolute;left:0;top:0;pointer-events:none;color:#fff;text-align:center;filter:drop-shadow(0 0 2px #000)}#mire svg{position:absolute;left:-30px;top:-30px;width:60px;height:60px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}#mire .p{fill:#fff;stroke:none}#mire b{position:absolute;left:36px;top:-10px;font-size:14px;white-space:nowrap}#mire.bon{color:#ffd23c}#mire.bon svg{stroke:#ff5236;transform:scale(1.12)}#mire.bon .p{fill:#ff5236}
+#noms b.chef{color:#8dffc8;font-size:16px}#noms b.chef i{width:80px;height:6px}#noms b.chef i::after{background:#ff5a45}
+#jeu #carteB{position:absolute;top:var(--h);right:calc(var(--d) + 104px);width:44px;height:44px;border-radius:50%}#carteB svg{width:25px}
+#carteT canvas{width:94%;aspect-ratio:2.99;max-height:80%;border-radius:8px;box-shadow:0 8px 40px #000a}#carteT{align-content:center;gap:8px}#carteT .fort{min-height:40px;padding:0 26px}
+#partition #instru small{display:block;font-size:11px;opacity:.8}#jeu #partition #instru{border-color:var(--or)}

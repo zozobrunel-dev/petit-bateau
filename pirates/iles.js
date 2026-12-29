@@ -27,7 +27,7 @@ function creeIle(M,i){const f=Forge(),r=alea(i.n*31+M.graine%997),nr=44,na=80,L=
   if(i.n===0)port(f,M,r,sol);
   const m=f.maille();m.castShadow=i.n===0;return m}
 function port(f,M,r,sol){for(const q of M.quais){const w=q.x1-q.x0,d=q.z1-q.z0,long=d>w,n=Math.round((long?d:w)/.62);for(let k=0;k<n;k++){const t=(k+.5)/n,j=(r()-.5)*.12;long?f.boite((q.x0+q.x1)/2+j,q.y-.07,mix(q.z0,q.z1,t),w+.2,.14,.56,['#b58a5a','#a67b4c','#c39a69'][k%3],PLANCHE):f.boite(mix(q.x0,q.x1,t),q.y-.07,(q.z0+q.z1)/2+j,.56,.14,d+.2,['#b58a5a','#a67b4c','#c39a69'][k%3],PLANCHE)}
-    for(let z=q.z0+1;z<=q.z1;z+=long?6:d-1.6)for(const x of long?[q.x0,q.x1]:[q.x0+.5,(q.x0+q.x1)/2,q.x1-.5]){const h=long&&(x===q.x0||z<100||z>132);f.tube([[x,-5,z,.2],[x,q.y+(h?.85:-.1),z,.17]],'#6b4b30',CORDE,{n:7});if(h&&long&&(z/6|0)%2)f.tube([[x,q.y+.55,z,.2],[x,q.y+.68,z,.2]],'#d9c79c',CORDE,{n:7})}}
+    for(let z=q.z0+1;z<=q.z1;z+=long?6:d-1.6)for(const x of long?[q.x0,q.x1]:[q.x0+.5,(q.x0+q.x1)/2,q.x1-.5]){const h=long&&(x===q.x0||z<100||z>146);f.tube([[x,-5,z,.2],[x,q.y+(h?.85:-.1),z,.17]],'#6b4b30',CORDE,{n:7});if(h&&long&&(z/6|0)%2)f.tube([[x,q.y+.55,z,.2],[x,q.y+.68,z,.2]],'#d9c79c',CORDE,{n:7})}}
   M.cabanes.forEach(c=>cabane(f,c,sol(c.x,c.z)+.1,r));
   for(const[x,z,s,a]of[[-9,70,1,.3],[-9.2,71.4,.8,.7],[-8.1,70.5,.7,1.2],[9,69,1.1,.2],[9.3,75.5,.9,.5],[-12.8,101.2,.9,.4],[-12.6,102.6,.7,.1]])caisse(f,x,2.3,z,s,a);caisse(f,-9.05,3.3,70.2,.75,.9);
   for(const[x,z]of[[8.4,72],[9.4,73],[8.2,74],[-13,103.6]])tonneau(f,{x,y:2.3,z},teinte('#b98d5c'),0,'boulets');

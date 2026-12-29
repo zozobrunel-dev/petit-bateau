@@ -1,11 +1,11 @@
 /* LES EFFETS : fumée, feu, écume, éclats de bois, vent, boulets, hameçon. Toutes les particules partent en un seul dessin. */
 function creeEffets(scene,mer){const N=900,P=new Float32Array(N*3),C=new Float32Array(N*4),D=new Float32Array(N*2),L=Array.from({length:N},()=>({v:0}));let der=0,vif=0;
   const g=new THREE.BufferGeometry(),A=(n,a,s)=>{const b=new THREE.BufferAttribute(a,s).setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,b);return b},aP=A('position',P,3),aC=A('teinte',C,4),aD=A('genre',D,2),U={uB:{value:Matieres.bruit},uH:{value:600},fogC:mer.U.uBas,uDens:mer.U.uDens};
-  const pts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:5,blendSrc:201,blendDst:205,vertexShader:'attribute vec4 teinte;attribute vec2 genre;uniform float uH;varying vec4 vC;varying float vG;varying float vS;void main(){vC=teinte;vG=floor(genre.y);vS=fract(genre.y)*6.283;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(genre.x*uH/max(.3,-m.z),420.);}',
+  const pts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:5,blendSrc:201,blendDst:205,blendSrcAlpha:200,blendDstAlpha:205/* l'encre s'efface derrière la fumée */,vertexShader:'attribute vec4 teinte;attribute vec2 genre;uniform float uH;varying vec4 vC;varying float vG;varying float vS;void main(){vC=teinte;vG=floor(genre.y);vS=fract(genre.y)*6.283;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(genre.x*uH/max(.3,-m.z),420.);vC*=smoothstep(.3,3.2,-m.z);}',
     fragmentShader:`uniform sampler2D uB;varying vec4 vC;varying float vG,vS;void main(){vec2 p=gl_PointCoord-.5;float c=cos(vS),s=sin(vS);vec2 q=mat2(c,-s,s,c)*p;float d=length(p)*2.;float a;vec3 k=vC.rgb;float add=0.;
       if(vG<.5){float n=texture2D(uB,q*.42+vS).b;a=smoothstep(1.,.25,d+(n-.5)*1.5);k*=.78+.5*n-p.y*.35;}
       else if(vG<1.5){a=smoothstep(1.,0.,d);k*=1.+2.*smoothstep(.5,0.,d);add=1.;}
-      else if(vG<2.5){float n=texture2D(uB,q*.3+vS).a;a=smoothstep(.95,.6,d+(n-.5)*1.3);}
+      else if(vG<2.5){float n=texture2D(uB,q*.3+vS).a;a=smoothstep(.95,.6,d+(n-.5)*1.3)*smoothstep(1.,.82,d);}
       else{a=step(abs(q.x),.42)*step(abs(q.y),.14);k*=.8+q.y;}
       a*=vC.a;if(a<.01)discard;gl_FragColor=vec4(k,1.);
       #include <tonemapping_fragment>
@@ -18,12 +18,13 @@ function creeEffets(scene,mer){const N=900,P=new Float32Array(N*3),C=new Float32
   const E={jet,U,
     canon(x,y,z,dx,dy,dz){for(let i=0;i<16;i++){const s=2+Math.random()*9;jet(0,x+dx*.4,y+dy*.4,z+dz*.4,dx*s+h(1),dy*s+h(.9)+.3,dz*s+h(1),.7,2.6+Math.random()*1.6,1+Math.random()*1.1,i%3?'#e8e6e0':'#b9b4ac',.8,-.35,2.6)}for(let i=0;i<8;i++)jet(1,x+dx*.3*i*.4,y,z+dz*.3*i*.4,dx*6+h(1.5),dy*6+h(1.5),dz*6+h(1.5),1.5,.2,.14+Math.random()*.12,'#ff9a3a',.9)},
     boum(x,y,z,g=1,q){for(let i=0;i<14*g;i++)jet(3,x,y,z,h(6),2+Math.random()*7,h(6),.35,.25,.9+Math.random()*.7,i%2?'#b07a45':'#7a4d2b',1,13,.4);for(let i=0;i<10*g;i++)jet(0,x+h(.4),y+h(.4),z+h(.4),h(2.4*g),1+Math.random()*2.5,h(2.4*g),.8,3*g,.9+Math.random()*.9,q||(i%2?'#6b625a':'#9b9389'),.8,-.3,2);for(let i=0;i<10*g;i++)jet(1,x+h(.4),y+h(.4),z+h(.4),h(5*g),h(4)+2,h(5*g),1.3*g,.1,.25+Math.random()*.25,i%2?'#ffb347':'#ff6a24',1,4,1.5)},
-    plouf(x,y,z,g=1){for(let i=0;i<24*g;i++){const a=Math.random()*TAU,s=Math.random()*2.6*g;jet(2,x+Math.sin(a)*.3,y,z+Math.cos(a)*.3,Math.sin(a)*s,(4+Math.random()*7)*Math.sqrt(g),Math.cos(a)*s,.45,1.3*g,.8+Math.random()*.7,'#eafcff',.85,12,.5)}for(let i=0;i<8;i++){const a=i/8*TAU;jet(2,x,y+.1,z,Math.sin(a)*3*g,.4,Math.cos(a)*3*g,.8,2.2*g,1,'#eafcff',.5,.5,1.5)}},
+    plouf(x,y,z,g=1){g=Math.max(.2,g);for(let i=0;i<24*g;i++){const a=Math.random()*TAU,s=Math.random()*2.6*g;jet(2,x+Math.sin(a)*.3,y,z+Math.cos(a)*.3,Math.sin(a)*s,(4+Math.random()*7)*Math.sqrt(g),Math.cos(a)*s,.45,1.3*g,.8+Math.random()*.7,'#eafcff',.85,12,.5)}for(let i=0;i<8;i++){const a=i/8*TAU;jet(2,x,y+.1,z,Math.sin(a)*3*g,.4,Math.cos(a)*3*g,.8,2.2*g,1,'#eafcff',.5,.5,1.5)}},
     terre(x,y,z){for(let i=0;i<16;i++)jet(i%2?0:3,x,y,z,h(4),2+Math.random()*6,h(4),.4,1.2,.9+Math.random()*.5,'#d8bd88',.9,10,.6)},
     os(x,y,z,mort){for(let i=0;i<(mort?16:6);i++)jet(3,x+h(.2),y+h(.4),z+h(.2),h(3),1+Math.random()*4,h(3),.14,.12,.6+Math.random()*.5,'#efe6c8',1,12,.4);if(mort)for(let i=0;i<8;i++)jet(0,x+h(.3),y+h(.6),z+h(.3),h(.6),.5+Math.random(),h(.6),.4,1.3,.8+Math.random()*.4,'#7fe0ae',.5,-.4,1.5);for(let i=0;i<3;i++)jet(1,x,y,z,h(2),h(2),h(2),.5,.05,.16,'#fff2c0',.9)},
     feu(x,y,z,k){jet(1,x+h(.35),y,z+h(.35),h(.2),1.4+Math.random()*1.4,h(.2),.8,.15,.5+Math.random()*.3,Math.random()<.5?'#ff7a1e':'#ffb03a',.85,-1);if(Math.random()<.35*k)jet(0,x+h(.2),y+.9,z+h(.2),h(.3),1.6,h(.3),.5,1.9,1.4,'#3c3633',.45,-.4,.4)},
     fuite(x,y,z,dx,dz){for(let i=0;i<2;i++)jet(2,x+h(.08),y+h(.08),z+h(.08),dx*(2.6+Math.random()*1.4)+h(.3),.6+h(.4),dz*(2.6+Math.random()*1.4)+h(.3),.16,.42,.55,'#c9f1f4',.8,9,.3)},
     eau(x,y,z,dx,dz){for(let i=0;i<12;i++)jet(2,x+h(.1),y,z+h(.1),dx*(3+Math.random()*2.5)+h(.6),1.5+Math.random()*1.5,dz*(3+Math.random()*2.5)+h(.6),.2,.6,.8,'#d5f6f8',.85,9,.3)},
+    brasse(x,y,z,s,c){for(const e of[-1,1])for(let i=0;i<3;i++)jet(2,x+c*e*.55+h(.12),y,z-s*e*.55+h(.12),c*e*.5+h(.2),.7+Math.random()*.7,-s*e*.5+h(.2),.1,.26,.5,'#eafcff',.7,6,.5)},
     copeaux(x,y,z){for(let i=0;i<4;i++)jet(3,x,y,z,h(1.4),1+Math.random()*1.5,h(1.4),.07,.06,.5,'#d9b27a',1,8,.4)},
     or(x,y,z){for(let i=0;i<40;i++)jet(i%3?1:3,x+h(.4),y,z+h(.4),h(2.6),3+Math.random()*6,h(2.6),.2,.12,1.3+Math.random(),i%2?'#ffd34a':'#ffb01f',1,7,.3)},
     notes(x,y,z,q){jet(1,x+h(.15),y,z+h(.15),h(.3),.7,h(.3),.16,.05,1.1,q,.8,-.2)},

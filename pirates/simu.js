@@ -11,7 +11,7 @@ function creePartie(graine=Math.random()*1e9|0){
     for(const p of J.values())auPort(p)}
   const doux=()=>{const n=vivants().length;return n<2?2:n<3?1.45:1};/* seul ou à deux, tout est plus tranquille */
   const nous=()=>S.N[0], T=n=>TYPES[n.T], navire=id=>S.N.find(n=>n.id===id), dit=(k,o={})=>{S.E.push({i:S.ne++,k,t:r2(S.t,1000),...o})}, bonus=b=>S.bonus.includes(b), vieMax=()=>REGLES.PV+(bonus(3)?40:0), parSlot=s=>[...J.values()].find(p=>p.s===s), vivants=()=>[...J.values()].filter(p=>p.pret);
-  const pousse_=(p,ref,x,y,z,a)=>{p.ref=ref;p.x=x;p.y=y;p.z=z;if(a!==undefined)p.a=a;p.tp++}, libre=p=>{p.poste=null;const q=J.get(p.porte);if(q){q.st=0;q.par=null}p.porte=null}, place=(n,s)=>({x:(s%2?1:-1)*1.25,y:PONT,z:T(n).h1+.35+(s>>1)*.12});
+  const pousse_=(p,ref,x,y,z,a)=>{p.ref=ref;p.x=x;p.y=y;p.z=z;if(a!==undefined)p.a=a;p.tp++}, libre=p=>{p.poste=null;const q=J.get(p.porte);if(q){q.st=0;q.par=null}p.porte=null}, place=(n,s)=>({x:(s%2?1:-1)*(1.1+(s>>1)*.55),y:PONT,z:T(n).h1+.7+(s>>1)*.1});
   function surPont(p){libre(p);p.st=0;p.par=null;const q=place(nous(),p.s);pousse_(p,0,q.x,q.y,q.z,0)}
   function auPort(p){libre(p);Object.assign(p,{st:0,pv:REGLES.PV,inv:[0,0,1],seau:0,mus:-1,par:null,canon:-1});pousse_(p,-1,(p.s%2?1:-1)*(.6+p.s*.12),2.3,86+p.s*1.6,.35)}
   /* ---- les pirates ---- */
@@ -74,19 +74,22 @@ function creePartie(graine=Math.random()*1e9|0){
         if(sec||o.y<vague(M,o.x,o.z,S.t)-.2){fin=true;dit(sec?'terre':'plouf',{x:r2(o.x),y:r2(sec?o.y:0),z:r2(o.z),id:b.id});if(b.sk){b.sk.st=1;b.sk.mort=S.t}const p=b.qui!==undefined&&parSlot(b.qui);if(p&&p.st===7){p.st=0;pousse_(p,-1,o.x,Math.max(o.y,sec?h+.2:0),o.z);if(sec)blesse(p,35)}}}
       if(fin)S.B.splice(i,1)}}
   /* ---- les squelettes ---- */
-  function squelette(maison,ref,x,z,chef){const n=navire(ref),k={id:S.ids++,maison,ref,x,z,y:n?PONT:terrain(M,x,z),a:0,hp:chef?340:65,chef:chef?1:0,st:0,an:0,cd:1+al(),vx:0,vz:0,ty:chef?3:al()*3|0,frappe:0};S.K.push(k);return k}
-  function touche(k,d,vx,vz,p){if(k.st!==0)return;k.hp-=d;if(!k.chef){k.vx+=vx;k.vz+=vz;k.frappe=0;k.cd=Math.max(k.cd,.55)}dit('os',{i:undefined,id:k.id,s:p?.s,d:k.hp<=0?1:0});if(k.hp<=0){k.st=1;k.mort=S.t;S.stats.squelettes++}}
+  function squelette(maison,ref,x,z,chef){const n=navire(ref),k={id:S.ids++,maison,ref,x,z,y:n?PONT:terrain(M,x,z),a:0,hp:0,chef:chef?1:0,st:0,an:0,cd:1+al(),vx:0,vz:0,ty:chef?3:al()*3|0,frappe:0};k.max=k.hp=chef?(n?.boss?420:190):65;S.K.push(k);return k}
+  function touche(k,d,vx,vz,p){if(k.st!==0)return;k.hp-=d;if(!k.chef){k.vx+=vx;k.vz+=vz;k.frappe=0;k.cd=Math.max(k.cd,.55)}dit('os',{i:undefined,id:k.id,s:p?.s,d:k.hp<=0?1:0});if(k.hp<=0){k.st=1;k.mort=S.t;S.stats.squelettes++;/* le capitaine tombe : son bateau coule avec lui */const n=k.chef&&navire(k.maison);if(n&&!n.coule){n.eau=1;n.trous=n.trous.map(()=>1);dit('chef',{n:n.id,s:p?.s})}}}
   const etage=y=>y<PONT-.5?0:y<PONT+.5?1:2;
-  function chemin(K,k,x,y,z){const a=etage(k.y),b=etage(y);if(dansTrappe(K,k.x,k.z)&&k.y<PONT-.1)return b===0?[0,K.h1+.5]:[0,K.h0-.6];if(a===b)return[x,z];if(b===0)return a===2?chemin(K,k,0,PONT,0):Math.abs(k.x)<.5&&k.z<K.h0+.2&&k.z>K.h0-1.2?[0,K.h1+.5]:[0,K.h0-.5];if(a===0)return[0,k.z<K.h1+.2&&Math.abs(k.x)>.6?K.h1+.6:Math.abs(k.x)<.4?K.h0-.6:K.h1+.4];
-    const s=(k.x<0?-1:1)*K.sx;if(a===1&&b===2)return Math.abs(k.x-s)<.35&&k.z<K.zq+2.1?[s,K.zq-.7]:[s,K.zq+1.9];return Math.abs(k.x-s)<.35?[s,K.zq+2]:[s,K.zq-.4]}
+  function chemin(K,k,x,y,z){const a=etage(k.y),b=etage(y),w=K.hw+.55,c=k.x<0?-1:1;if(dansTrappe(K,k.x,k.z)&&k.y<PONT-.1)return b===0?[0,K.h1+.6]:[0,K.h0-.6];
+    if(a===b){/* contourner la trappe ou les marches */if(a<2&&Math.abs(k.x)<w+.1&&Math.abs(x)<w&&(k.z>K.h1&&z<K.h0||k.z<K.h0&&z>K.h1))return[c*(w+.2),k.z];if(a<2&&Math.abs(k.x)>=w-.1&&k.z>K.h0-.5&&k.z<K.h1+.5&&(z<K.h0-.3||z>K.h1+.3))return[c*(w+.15),z<K.h0?K.h0-.8:K.h1+.8];return[x,z]}
+    if(b===0){if(a===2)return chemin(K,k,c*K.sx,PONT,K.zq+2.4);if(Math.abs(k.x)<K.hw-.3&&k.z<K.h0+.2&&k.z>K.h0-1.4)return[0,K.h1+.6];return k.z>K.h0-.35&&Math.abs(k.x)<w?[c*(w+.2),k.z]:k.z>K.h0-.35?[c*(w+.15),K.h0-.7]:[0,K.h0-.6]}
+    if(a===0){if(Math.abs(k.x)<K.hw-.3&&k.z>K.h1-1&&k.z<K.h1+1.4)return[0,K.h0-.6];return k.z<K.h1+.3&&Math.abs(k.x)<w?[c*(w+.2),k.z]:k.z<K.h1+.3?[c*(w+.15),K.h1+.9]:[0,K.h1+.8]}
+    const s=c*K.sx;if(a===1&&b===2)return Math.abs(k.x-s)<.35&&k.z<K.zq+2.4?[s,K.zq-.8]:Math.abs(k.x)<w&&k.z>K.h0-.3?[c*(w+.2),k.z]:[s,K.zq+2.2];return Math.abs(k.x-s)<.35?[s,K.zq+2.3]:[s,K.zq-.7]}
   function squelettes(dt){for(let i=S.K.length-1;i>=0;i--){const k=S.K[i],n=k.ref>=0?navire(k.ref):null,chez=k.maison>=0?navire(k.maison):null;
       if(k.ref>=0&&!n||k.maison>=0&&!chez){S.K.splice(i,1);continue}
-      if(k.st===1){if(S.t-k.mort>(k.chef?28:REGLES.SQUELETTE)){if(!chez||chez.coule){if(S.t-k.mort>3)S.K.splice(i,1);continue}/* il se relève chez lui, à l'infini : il faut couler le bateau */k.st=0;k.ref=k.maison;k.hp=k.chef?340:65;const K=T(chez);k.x=(al()-.5)*1.6;k.z=mix(K.h1+.4,K.c1,al());k.y=PONT;k.vx=k.vz=0;k.frappe=0;k.cd=1.2}continue}
+      if(k.st===1){if(S.t-k.mort>REGLES.SQUELETTE){if(!chez||chez.coule){if(S.t-k.mort>3)S.K.splice(i,1);continue}/* il se relève chez lui, à l'infini : il faut couler le bateau */k.st=0;k.ref=k.maison;k.hp=k.max;const K=T(chez);k.x=(al()-.5)*1.6;k.z=mix(K.h1+.4,K.c1,al());k.y=PONT;k.vx=k.vz=0;k.frappe=0;k.cd=1.2}continue}
       if(k.st===2)continue;/* en vol */
       if(n&&n.coule>2.5||n&&n.coule&&!n.camp){k.st=1;k.mort=S.t;continue}
       const danse=n&&S.t<n.danse;let c=null,cd=1e9;if(!danse)for(const p of J.values()){if(p.ref!==k.ref||p.st>2||p.pv<=0||!p.pret)continue;const d=hyp(p.x-k.x,p.z-k.z)+Math.abs(p.y-k.y)*2;if(d<cd){cd=d;c=p}}
       if(!n&&cd>22)c=null;k.an=danse?3:0;k.cd-=dt;let bx=null,bz,vit=k.chef?2.2:2.7;
-      if(k.frappe>0){k.frappe-=dt;k.an=2;if(k.frappe<=0){k.cd=k.chef?1:1.15+al()*.5;if(c&&hyp(c.x-k.x,c.z-k.z)<(k.chef?2.6:1.95)&&Math.abs(c.y-k.y)<1.5)blesse(c,k.chef?24:12,{par:k.id})}}
+      if(k.frappe>0){k.frappe-=dt;k.an=2;if(k.frappe<=0){k.cd=k.chef?1:1.15+al()*.5;if(c&&hyp(c.x-k.x,c.z-k.z)<(k.chef?2.6:1.95)&&Math.abs(c.y-k.y)<1.5)blesse(c,k.chef?(k.max>300?24:16):12,{par:k.id})}}
       else if(c){const d=hyp(c.x-k.x,c.z-k.z);if(d<(k.chef?2:1.45)&&Math.abs(c.y-k.y)<1.2){k.a=Math.atan2(c.x-k.x,c.z-k.z);if(k.cd<=0){k.frappe=.5;k.an=2}}else[bx,bz]=n?chemin(T(n),k,c.x,c.y,c.z):[c.x,c.z]}
       else if(n&&n.camp&&!danse){/* à son poste */const K=T(n),L=S.K.filter(q=>q.maison===n.id),j=L.indexOf(k),q=j===0?{x:0,z:K.barre-.8,y:PONT+DUNETTE}:K.canons.filter(c=>c.s===(n.bord||1))[(j-1)%(K.canons.length/2)];const px=j===0?q.x:q.x-q.s*1.05,pz=q.z;if(hyp(px-k.x,pz-k.z)>.35)[bx,bz]=chemin(K,k,px,q.y??PONT,pz);else{k.a=j===0?0:q.s*PI/2;k.an=j===0?0:4}}
       let dx=k.vx*dt,dz=k.vz*dt;k.vx*=Math.exp(-6*dt);k.vz*=Math.exp(-6*dt);
@@ -122,7 +125,7 @@ function creePartie(graine=Math.random()*1e9|0){
       let ouv=0;for(const q of n.trous)if(q===1)ouv++;
       n.eau+=ouv*dt*(n.camp?.0056*Math.sqrt(doux()):.0036/Math.sqrt(doux())*(bonus(0)?.5:1))/(1+.14*n.T);
       for(let i=0;i<n.feux.length;i++)if(n.feux[i]){n.feux[i]+=dt;const f=K.feux[i];if(n.feux[i]>14){n.feux[i]=1;perce(n,f.z,f.x>0?1:-1);if(al()<.3)n.feux[i]=0}for(const p of J.values())if(p.ref===n.id&&!p.st&&p.y>PONT-.5&&hyp(p.x-f.x,p.z-f.z)<.95){p.brule=(p.brule||0)+dt;if(p.brule>.5){p.brule=0;blesse(p,5)}}}
-      if(n.camp){const eq=S.K.filter(k=>k.maison===n.id&&k.st===0&&k.ref===n.id),gene=[...J.values()].some(p=>p.ref===n.id&&p.st<5);if(eq.length&&!gene&&S.t>n.danse){n.eau=Math.max(0,n.eau-dt*.0045);n.rep=(n.rep||0)+dt;if(n.rep>24){n.rep=0;const i=n.trous.indexOf(1);if(i>=0)n.trous[i]=2}n.feux.forEach((f,i)=>{if(f>9)n.feux[i]=0})}ia(n,dt,eq,gene)}
+      if(n.camp){const eq=S.K.filter(k=>k.maison===n.id&&k.st===0&&k.ref===n.id),gene=[...J.values()].some(p=>p.ref===n.id&&p.st<5);if(eq.length&&!gene&&S.t>n.danse){/* plus le combat dure, moins ils réparent : un bateau touché finit toujours par couler */if(n.trous.includes(1))n.fat=(n.fat||0)+dt;const fo=Math.max(0,1-(n.fat||0)/110);n.eau=Math.max(0,n.eau-dt*.0045*fo);n.rep=(n.rep||0)+dt*fo;if(n.rep>24){n.rep=0;const i=n.trous.indexOf(1);if(i>=0)n.trous[i]=2}n.feux.forEach((f,i)=>{if(f>9)n.feux[i]=0})}ia(n,dt,eq,gene)}
       if(n.eau>=1){n.eau=1;n.coule=.01;dit('coule',{n:n.id});if(n.camp){S.stats.navires++;for(let i=0;i<2;i++)S.caisses.push({id:S.ids++,x:r2(n.x+(al()-.5)*16),z:r2(n.z+(al()-.5)*16),m:1+(al()*4|0),t:S.t+3})}else perdu()}
       pose(M,n,S.t)}
     /* deux coques qui se touchent */
@@ -144,17 +147,17 @@ function creePartie(graine=Math.random()*1e9|0){
   /* ---- le voyage : étapes, coffres, trésor ---- */
   function flotte(){const nb=vivants().length,g=nb<3?0:nb<5?1:2,L=[[[0],[1],[1,0]],[[1],[1,0],[1,1,0]],[[0,0],[1,1],[2,1,0]],[nb<2?[1]:[1,0],[2,0],[3,1,0]]][S.etape-1][g];return L.map((t,i)=>({t,boss:S.etape===4&&i===0,dans:i*(nb<3?70:26)}))}
   function surgit(f){const u=nous(),i=M.iles[S.etape];let x,z,k=0;do{const a=al()*TAU,d=125+al()*40;x=u.x+Math.sin(a)*d;z=u.z+Math.cos(a)*d;k++}while(k<60&&(terrain(M,x,z)>-9||M.rochers.some(r=>hyp(r.x-x,r.z-z)<r.r+16)||S.N.some(n=>n.id&&hyp(n.x-x,n.z-z)<45)));
-    const n=neuf(S.ids++,f.t,x,z,Math.atan2(u.x-x,u.z-z)+1,1);n.ancre=0;n.monte=6;n.boss=f.boss?1:0;n.nid=16+al()*8;S.N.push(n);const nb=3+f.t+(f.boss?1:0);for(let j=0;j<nb;j++)squelette(n.id,n.id,(al()-.5)*2,mix(T(n).h1+.4,T(n).c1,al()),f.boss&&j===nb-1);dit('surgit',{n:n.id,b:n.boss})}
+    const n=neuf(S.ids++,f.t,x,z,Math.atan2(u.x-x,u.z-z)+1,1);n.ancre=0;n.monte=6;n.boss=f.boss?1:0;n.nid=16+al()*8;S.N.push(n);const nb=3+f.t+(f.boss?1:0);for(let j=0;j<nb;j++)squelette(n.id,n.id,(al()-.5)*2,mix(T(n).h1+.4,T(n).c1,al()),j===0);dit('surgit',{n:n.id,b:n.boss})}
   function ouvre(i,p){S.ouvert=S.etape;if(S.etape===4){S.ph='gagne';for(const k of S.K)if(k.st!==1){k.st=1;k.mort=S.t}S.depuis=S.t;S.stats.duree=S.t-S.stats.debut;dit('tresor',{s:p.s});return}
     const b=S.reste.shift();S.bonus.push(b);for(let m=1;m<5;m++)S.special[m]+=2;if(b===3)for(const q of J.values())q.pv=vieMax();dit('coffre',{s:p.s,b,e:S.etape});S.etape++;S.nettoye=false;S.vus=false}
   function perdu(){S.ph='perdu';S.depuis=S.t;for(const p of J.values()){libre(p);if(p.canon>=0){p.canon=-1;p.st=0}}}
   function voyage(dt){const u=nous(),i=M.iles[S.etape];
-    if(S.ph==='port'&&(hyp(u.x-AMARRE(T(u).B).x,u.z-117)>34)){S.ph='mer';S.depuis=S.t;S.stats.debut=S.t;dit('large',{})}
+    if(S.ph==='port'&&(hyp(u.x-AMARRE(T(u).B).x,u.z-130)>34)){S.ph='mer';S.depuis=S.t;S.stats.debut=S.t;dit('large',{})}
     if(S.ph==='mer'){const d=hyp(u.x-i.x,u.z-i.z);
       if(!S.vus&&d<i.R+240){S.vus=true;S.suite=flotte().map(f=>({...f,a:S.t+1.5+f.dans}))}
       for(let k=S.suite.length-1;k>=0;k--)if(S.t>S.suite[k].a||S.vus&&S.N.length<2&&S.t>S.suite[k].a-S.suite[k].dans+3){const f=S.suite.splice(k,1)[0];surgit(f);break}
       if(S.vus&&!S.nettoye&&!S.suite.length&&!S.N.some(n=>n.camp&&!n.coule)){S.nettoye=true;dit('libre',{e:S.etape});const c=i.coffre;for(let k=0;k<1+S.etape+(J.size>>1);k++){const a=al()*TAU,x=c.x+Math.sin(a)*4,z=c.z+Math.cos(a)*4;if(terrain(M,x,z)>.3)squelette(-1,-1,x,z,false)}}}
-    if(S.ph==='perdu'&&S.t-S.depuis>7.5){/* on repart de l'île d'avant, l'étape recommence */const p=M.iles[S.etape-1],a=Math.atan2(i.x-p.x,i.z-p.z),d=p.R*1.35+30,n=neuf(0,u.T,p.x+Math.sin(a)*d,p.z+Math.cos(a)*d,a,0);if(S.etape===1&&n.z<150)n.z=150;S.N=[n];S.K=[];S.B=[];S.suite=[];S.vus=S.nettoye=false;pose(M,n,S.t);S.ph='mer';for(const p of J.values()){p.pv=vieMax();p.inv=[5,3,2];p.seau=0;surPont(p)}for(let m=1;m<5;m++)S.special[m]=Math.max(2,S.special[m]);dit('repart',{})}
+    if(S.ph==='perdu'&&S.t-S.depuis>7.5){/* on repart de l'île d'avant, l'étape recommence */const p=M.iles[S.etape-1],a=Math.atan2(i.x-p.x,i.z-p.z),d=p.R*1.35+30,n=neuf(0,u.T,p.x+Math.sin(a)*d,p.z+Math.cos(a)*d,a,0);if(S.etape===1&&n.z<178)n.z=178;S.N=[n];S.K=[];S.B=[];S.suite=[];S.vus=S.nettoye=false;pose(M,n,S.t);S.ph='mer';for(const p of J.values()){p.pv=vieMax();p.inv=[5,3,2];p.seau=0;surPont(p)}for(let m=1;m<5;m++)S.special[m]=Math.max(2,S.special[m]);dit('repart',{})}
     for(let k=S.caisses.length-1;k>=0;k--){const c=S.caisses[k];if(S.t<c.t)continue;if(hyp(u.x-c.x,u.z-c.z)<T(u).L*.5+3||[...J.values()].some(p=>p.ref===-1&&hyp(p.x-c.x,p.z-c.z)<3)){S.special[c.m]+=2;dit('caisse',{m:c.m});S.caisses.splice(k,1)}}
     /* le vent tourne doucement */
     S.W.c+=(al()-.5)*dt*.25;const but=S.ph==='port'?.4:Math.sin(S.t*.021)*1.5+Math.sin(S.t*.013+2)*1.2;S.W.a+=ecart(S.W.a,but)*dt*.04}
@@ -172,7 +175,7 @@ function creePartie(graine=Math.random()*1e9|0){
   const q2=v=>Math.round(v*100);
   function commun(){const n=S.N.map(n=>[n.id,n.T,n.camp?(n.boss?2:1):0,r2(n.x),r2(n.z),r2(n.a,1000),r2(n.v),r2(n.va,1000),q2(n.barre),n.V.flatMap(v=>[q2(v.l),q2(v.a)]),q2(n.ancre),q2(n.eau),r2(n.coule||Math.max(0,n.monte||0)),n.trous.join(''),n.feux.map(f=>f?1:0).join(''),(S.t<n.danse?1:0)+(S.t<n.dechire?2:0)+(n.monte>0?4:0),n.C.flatMap(c=>[q2(c.la),q2(c.ta),c.qui>=0?9:c.m])]);
     const p=[...J.values()].filter(p=>p.pret).map(p=>[p.s,p.ref,q2(p.x),q2(p.y),q2(p.z),q2(p.a),q2(p.p),p.st,p.an,p.obj,Math.ceil(p.pv),p.poste?'bvac'['barre voile ancre canon'.split(' ').indexOf(p.poste.k)]+p.poste.i:'',p.par?J.get(p.par)?.s??-1:p.canon,p.mus,p.mus>=0?r2(p.mt):0,p.st===6?r2(p.cr):p.st===5?r2(p.mort):0,p.seau]);
-    const k=S.K.map(k=>[k.id,k.ref,q2(k.x),q2(k.y),q2(k.z),q2(k.a),k.st,k.an,k.ty,k.st===1?r2(k.mort):0]);
+    const k=S.K.map(k=>[k.id,k.ref,q2(k.x),q2(k.y),q2(k.z),q2(k.a),k.st,k.an,k.ty,k.st===1?r2(k.mort):0,k.chef?Math.ceil(k.hp/k.max*100):0]);
     return{h:r2(S.t,1000),g:graine,ph:S.ph,ep:S.etape,ok:S.nettoye?1:0,ou:S.ouvert||0,w:r2(S.W.a,1000),n,p,k,sp:S.special,bo:S.bonus,cq:S.caisses.filter(c=>S.t>c.t).map(c=>[c.id,c.x,c.z]),stt:S.ph==='gagne'?S.stats:0,vj:vJ,dp:r2(S.depuis)}}
   const looks=()=>({v:vJ,b:S.bat,j:[...J.values()].map(p=>[p.s,p.nom,p.look,p.pret?1:0])});
   function vuePour(p,C=commun()){const o={...C,s:p.s,st:p.st,pv:Math.ceil(p.pv),pm:vieMax(),inv:p.inv,se:p.seau,tp:p.tp,po:p.poste?[p.poste.k,p.poste.i]:0,pt:p.porte?J.get(p.porte)?.s??-1:-1,ak:p.seq,fo:p.force?1:0,ev:S.E.filter(e=>e.i>p.ev).slice(0,30)};if(p.mv!==p.tp){o.pl=[p.ref,r2(p.x),r2(p.y),r2(p.z),r2(p.a)]}if(p.jv!==vJ&&S.t-(p.tj||-1)>.25){p.tj=S.t;o.J=looks()}return o}
