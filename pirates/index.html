@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les Naufrageurs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Un équipage de pirates, de 1 à 6 joueurs avec les portables : naviguer, tirer au canon, réparer, aborder les squelettes et trouver le trésor.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Naufrageurs"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b2733">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="ordi" hidden>
+  <canvas id="mer"></canvas>
+  <section id="accueil">
+    <h1>Les Naufrageurs</h1>
+    <div id="lien" hidden><canvas id="qr" aria-label="QR code vers le jeu"></canvas><p>Scanne avec ton portable<br>ou tape le code <b id="code"></b></p></div>
+    <p id="attente">De 1 à 6 pirates. Le bateau grandit avec l’équipage.</p>
+  </section>
+  <aside id="cote"><div id="cap"></div><ol id="equipage"></ol><div id="cale"></div></aside>
+  <ul id="journal" aria-live="polite"></ul>
+  <div id="annonce" role="status"></div>
+  <div id="bas"><button id="son">Activer le son</button><button id="plein">Plein écran</button><button id="stop">Recommencer</button></div>
+</main>
+<main id="tel" hidden>
+  <canvas id="vue"></canvas>
+  <div id="noms"></div>
+  <div id="jeu" hidden>
+    <div id="zoneG"></div><div id="zoneD"></div>
+    <div id="rouge"></div>
+    <div id="boussole" aria-hidden="true"><canvas></canvas><b></b></div>
+    <p id="objectif" role="status"></p>
+    <div id="vie"><i></i><b></b></div>
+    <div id="navire"></div>
+    <div id="annonceT" role="status"></div>
+    <div id="viseur" aria-hidden="true"></div>
+    <div id="manche" hidden><i></i></div>
+    <div id="jauge" hidden><span></span><div><i></i></div></div>
+    <div id="munitions" hidden></div>
+    <div id="partition" hidden></div>
+    <button id="act" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg><span></span></button>
+    <button id="act2" hidden></button>
+    <button id="lacher" hidden>Lâcher</button>
+    <button id="frappe"><svg viewBox="0 0 24 24"></svg><span></span></button>
+    <button id="saut" aria-label="Sauter"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+    <div id="sac" role="group" aria-label="Ce que tu tiens"></div>
+    <button id="oeil" aria-label="Changer de vue"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <div id="mesure"></div>
+  </div>
+  <section id="atelier" hidden>
+    <div id="onglets" role="group" aria-label="Ce que tu choisis"></div>
+    <div id="choix"></div>
+    <div id="fin"><button id="melange">Au hasard</button><button class="fort" id="pret">En mer !</button></div>
+  </section>
+  <section id="pause" class="voile" hidden><div><button id="reprendre" class="fort">Reprendre</button><button id="changer">Changer mon pirate</button><button id="aide">Comment on joue</button><button id="pleinT">Plein écran</button><label>Vitesse du regard <input type="range" id="sens" min="40" max="220" value="100"></label></div></section>
+  <section id="guide" class="voile" hidden><div><h2>Comment on joue</h2><ul id="regles"></ul><button class="fort" id="compris2">Compris</button></div></section>
+  <section id="gagne" class="voile" hidden><div><h2>Le trésor est à vous !</h2><ul id="bilan"></ul><button class="fort" id="encore">Repartir en mer</button></div></section>
+  <section id="tape" class="voile" hidden><div><p id="tapeTexte"></p><input id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="Code affiché sur l’ordinateur" placeholder="Code"><button class="fort" id="ok">Rejoindre</button><button id="seul">Jouer seul, sans ordinateur</button></div></section>
+  <section id="astuce" class="voile" hidden><div><h2>Jouer en plein écran</h2><p id="astuceTexte"></p><button class="fort" id="compris">Compris</button></div></section>
+  <div id="charge" hidden><b>Les Naufrageurs</b><div><i></i></div></div>
+  <div id="etat" role="status"></div>
+</main>
+<p id="note" hidden></p>
+<script>
+const VERSION=1;
+/* toute panne s'écrit en petit en bas de l'écran, pour qu'on sache quoi réparer */
+function signale(m){var n=document.getElementById('note');n.textContent=m;n.hidden=false}
+addEventListener('error',function(e){signale('Erreur : '+(e.message||'un fichier ne charge pas')+' '+String(e.filename||(e.target&&e.target.src)||'').split('/').pop()+':'+(e.lineno||''))},true);
+</script>
+<script src="regles.js?v=1"></script><script src="sons.js?v=1"></script><script src="peerjs.js?v=1"></script><script src="secours.js?v=1"></script><script src="reseau.js?v=1"></script><script src="jeu.js?v=1"></script>
+</body>
+</html>
